@@ -117,9 +117,12 @@ subprojects {
                         }
                     }
                     debug {
+                        // BuildConfig.DEBUG replaces the controller by a simulation (MockSlaveComputer).
+                        // This build is for testing on a real machine, so it must not be debuggable.
+                        debuggable false
                         minifyEnabled false
                         proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-                        signingConfig signingConfigs.debug
+                        signingConfig signingConfigs.original
                         defaultConfig {
                             buildConfigField "String", "BUILD_RELEASE_DATE", "\"${getBuildReleaseDate()}(UTC)\""
                         }

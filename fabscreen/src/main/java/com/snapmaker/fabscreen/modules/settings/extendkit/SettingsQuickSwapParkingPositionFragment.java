@@ -1,11 +1,8 @@
 package com.snapmaker.fabscreen.modules.settings.extendkit;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -14,6 +11,7 @@ import androidx.annotation.Nullable;
 import com.snapmaker.fabscreen.R;
 import com.snapmaker.fabscreen.modules.common.ControlXYZPanelWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.CoordinateSystemPresenter;
+import com.snapmaker.fabscreen.view.NumberPadDialog;
 
 import java.util.Locale;
 
@@ -31,12 +29,12 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
  * Show, change and approach the position for swapping the toolhead.
  */
 public class SettingsQuickSwapParkingPositionFragment extends BaseFragment {
-    @BindView(R.id.et_toolswap_x)
-    EditText mEtX;
-    @BindView(R.id.et_toolswap_y)
-    EditText mEtY;
-    @BindView(R.id.et_toolswap_z)
-    EditText mEtZ;
+    @BindView(R.id.tv_toolswap_x)
+    TextView mTvX;
+    @BindView(R.id.tv_toolswap_y)
+    TextView mTvY;
+    @BindView(R.id.tv_toolswap_z)
+    TextView mTvZ;
     @BindView(R.id.tv_toolswap_current)
     TextView mTvCurrent;
     @BindView(R.id.tv_toolswap_info)
@@ -92,9 +90,9 @@ public class SettingsQuickSwapParkingPositionFragment extends BaseFragment {
                 .as(bindToLifecycle())
                 .subscribe(position -> {
                     mIsSupported = position.isSupported;
-                    if (position.x != null) mEtX.setText(format(position.x));
-                    if (position.y != null) mEtY.setText(format(position.y));
-                    if (position.z != null) mEtZ.setText(format(position.z));
+                    if (position.x != null) mTvX.setText(format(position.x));
+                    if (position.y != null) mTvY.setText(format(position.y));
+                    if (position.z != null) mTvZ.setText(format(position.z));
                     if (!position.isSupported) {
                         mTvInfo.setText(R.string.toolswap_unsupported);
                     } else {
@@ -105,7 +103,6 @@ public class SettingsQuickSwapParkingPositionFragment extends BaseFragment {
     }
 
     private void run(Observable<Boolean> action, int runningInfo, int doneInfo) {
-        hideKeyboard();
         setBusy(true);
         mTvInfo.setText(runningInfo);
         action.take(1)
@@ -125,6 +122,13 @@ public class SettingsQuickSwapParkingPositionFragment extends BaseFragment {
         mBtnTakeOver.setEnabled(!isBusy && mIsSupported);
         mBtnSave.setEnabled(!isBusy && mIsSupported);
         mBtnDefault.setEnabled(!isBusy && mIsSupported);
+    }
+
+    @OnClick({R.id.tv_toolswap_x, R.id.tv_toolswap_y, R.id.tv_toolswap_z})
+    void onClickValue(TextView view) {
+        if (!mIsSupported) return;
+        final String axis = getString(view == mTvX ? R.string.control_x : view == mTvY ? R.string.control_y : R.string.control_z);
+        new NumberPadDialog(requireContext(), axis, view.getText().toString(), view::setText).show();
     }
 
     @OnClick(R.id.btn_toolswap_go)
@@ -149,9 +153,9 @@ public class SettingsQuickSwapParkingPositionFragment extends BaseFragment {
     @OnClick(R.id.btn_toolswap_save)
     void onClickSave() {
         final MachineController machine = getModel().getMachineController();
-        final Float x = parse(mEtX, machine.getSizeX());
-        final Float y = parse(mEtY, machine.getSizeY());
-        final Float z = parse(mEtZ, machine.getSizeZ());
+        final Float x = parse(mTvX, machine.getSizeX());
+        final Float y = parse(mTvY, machine.getSizeY());
+        final Float z = parse(mTvZ, machine.getSizeZ());
         if (x == null || y == null || z == null) {
             mTvInfo.setText(R.string.toolswap_invalid);
             return;
@@ -160,9 +164,9 @@ public class SettingsQuickSwapParkingPositionFragment extends BaseFragment {
     }
 
     /** @return null if the value is not a number or outside of the machine */
-    private static Float parse(EditText input, int max) {
+    private static Float parse(TextView input, int max) {
         try {
-            final float value = Float.parseFloat(input.getText().toString().trim().replace(',', '.'));
+            final float value = Float.parseFloat(input.getText().toString());
             return value >= 0 && (max <= 0 || value <= max) ? value : null;
         } catch (NumberFormatException e) {
             return null;
@@ -171,19 +175,5 @@ public class SettingsQuickSwapParkingPositionFragment extends BaseFragment {
 
     private static String format(float value) {
         return String.format(Locale.US, "%.2f", value);
-    }
-
-    @Override
-    protected void back() {
-        hideKeyboard();
-        super.back();
-    }
-
-    private void hideKeyboard() {
-        if (getView() == null || getContext() == null) return;
-        InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (imm != null) {
-            imm.hideSoftInputFromWindow(getView().getApplicationWindowToken(), 0);
-        }
     }
 }

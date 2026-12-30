@@ -49,7 +49,6 @@ dependencies {
     implementation Libs.INSTANCE.segmentedButton
     implementation Libs.INSTANCE.glide
     annotationProcessor Libs.INSTANCE.glideAnnotation
-    debugImplementation Libs.INSTANCE.leakCanary
     implementation Libs.INSTANCE.ARouter
     annotationProcessor Libs.INSTANCE.ARouterAnnotation
     testImplementation Libs.INSTANCE.junit

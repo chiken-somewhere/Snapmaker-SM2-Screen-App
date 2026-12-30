@@ -35,15 +35,15 @@
                 android:textColor="@color/default_theme_desc1"
                 android:textSize="@dimen/font_size_h5" />
 
-            <EditText
-                android:id="@+id/et_toolswap_x"
-                style="@style/AppTheme.EditText.DefaultEditText"
+            <TextView
+                android:id="@+id/tv_toolswap_x"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/height_edit_text_45"
+                android:background="@drawable/all_edit_text"
+                android:gravity="center"
                 android:hint="@string/all_0_00"
-                android:imeOptions="actionDone"
-                android:inputType="numberDecimal"
-                android:selectAllOnFocus="true" />
+                android:textColor="@color/default_theme_title"
+                android:textSize="@dimen/font_size_h4" />
 
         </LinearLayout>
 
@@ -62,15 +62,15 @@
                 android:textColor="@color/default_theme_desc1"
                 android:textSize="@dimen/font_size_h5" />
 
-            <EditText
-                android:id="@+id/et_toolswap_y"
-                style="@style/AppTheme.EditText.DefaultEditText"
+            <TextView
+                android:id="@+id/tv_toolswap_y"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/height_edit_text_45"
+                android:background="@drawable/all_edit_text"
+                android:gravity="center"
                 android:hint="@string/all_0_00"
-                android:imeOptions="actionDone"
-                android:inputType="numberDecimal"
-                android:selectAllOnFocus="true" />
+                android:textColor="@color/default_theme_title"
+                android:textSize="@dimen/font_size_h4" />
 
         </LinearLayout>
 
@@ -89,15 +89,15 @@
                 android:textColor="@color/default_theme_desc1"
                 android:textSize="@dimen/font_size_h5" />
 
-            <EditText
-                android:id="@+id/et_toolswap_z"
-                style="@style/AppTheme.EditText.DefaultEditText"
+            <TextView
+                android:id="@+id/tv_toolswap_z"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/height_edit_text_45"
+                android:background="@drawable/all_edit_text"
+                android:gravity="center"
                 android:hint="@string/all_0_00"
-                android:imeOptions="actionDone"
-                android:inputType="numberDecimal"
-                android:selectAllOnFocus="true" />
+                android:textColor="@color/default_theme_title"
+                android:textSize="@dimen/font_size_h4" />
 
         </LinearLayout>
 
