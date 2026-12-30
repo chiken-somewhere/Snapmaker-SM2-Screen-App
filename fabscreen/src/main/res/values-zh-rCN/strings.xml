@@ -1044,4 +1044,6 @@
     <string name="toolswap_saved">已保存到控制器。</string>
     <string name="toolswap_invalid">请输入机器尺寸范围内的有效数值。</string>
     <string name="toolswap_unsupported">此控制器固件不支持可调更换位置 (M3102)，将使用默认位置。</string>
+    <string name="guide_skip_confirm">要跳过此引导吗？\n\n需要校准！请参阅设置。</string>
+    <string name="guide_skip_progress">正在关闭加热和激光…</string>
 </resources>

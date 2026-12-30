@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/btn_guide_skip"
+    style="@style/AppTheme.Button.DefaultButton"
+    android:layout_width="wrap_content"
+    android:layout_height="36dp"
+    android:layout_gravity="top|end"
+    android:layout_marginTop="7dp"
+    android:layout_marginEnd="@dimen/margin_layout_10"
+    android:minWidth="0dp"
+    android:paddingStart="@dimen/margin_layout_16"
+    android:paddingEnd="@dimen/margin_layout_16"
+    android:text="@string/all_skip"
+    android:textSize="@dimen/font_size_h6" />

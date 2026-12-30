@@ -2,6 +2,7 @@ package fabscreen.libraries.legacy.base;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -20,10 +21,12 @@ import com.uber.autodispose.android.lifecycle.AndroidLifecycleScopeProvider;
 import fabscreen.libraries.legacy.BaseApplication;
 import fabscreen.libraries.legacy.BuildConfig;
 import fabscreen.libraries.legacy.data.Model;
+import fabscreen.libraries.legacy.data.print.MachinePrintJobState;
 import io.reactivex.disposables.CompositeDisposable;
 
 public abstract class BaseActivity extends FragmentActivity {
     protected final CompositeDisposable disposables = new CompositeDisposable();
+    private final StatusBarGesture mStatusBarGesture = new StatusBarGesture(this);
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -36,6 +39,23 @@ public abstract class BaseActivity extends FragmentActivity {
         super.onStart();
 
         BaseApplication.getInstance().getViewSub().enter(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        mStatusBarGesture.removeWayBack();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        // Not while printing, the settings must not be opened by accident.
+        if (!MachinePrintJobState.isStatePrinting(getModel().getPrintController().getPrintJobState().getValue())
+                && mStatusBarGesture.onTouchEvent(event)) {
+            // Release a button that was touched at the start of the swipe without clicking it.
+            event.setAction(MotionEvent.ACTION_CANCEL);
+        }
+        return super.dispatchTouchEvent(event);
     }
 
     @Override

@@ -755,4 +755,6 @@ Posibles causas:
     <string name="toolswap_saved">Guardado en el controlador.</string>
     <string name="toolswap_invalid">Introduzca valores válidos dentro del tamaño de la máquina.</string>
     <string name="toolswap_unsupported">Este firmware no admite una posición de cambio ajustable (M3102). Se usa la posición predeterminada.</string>
+    <string name="guide_skip_confirm">¿Saltar esta guía?\n\n¡Calibración necesaria! Consulte los ajustes.</string>
+    <string name="guide_skip_progress">Apagando calentadores y láser…</string>
 </resources>

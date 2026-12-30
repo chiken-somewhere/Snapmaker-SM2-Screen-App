@@ -733,4 +733,6 @@ Możliwe przyczyny:
     <string name="toolswap_saved">Zapisano w kontrolerze.</string>
     <string name="toolswap_invalid">Wprowadź prawidłowe wartości w zakresie maszyny.</string>
     <string name="toolswap_unsupported">To oprogramowanie nie obsługuje regulowanej pozycji wymiany (M3102). Używana jest pozycja domyślna.</string>
+    <string name="guide_skip_confirm">Pominąć ten przewodnik?\n\nWymagana kalibracja! Zobacz ustawienia.</string>
+    <string name="guide_skip_progress">Wyłączanie grzałek i lasera…</string>
 </resources>

@@ -751,4 +751,6 @@
     <string name="toolswap_saved">コントローラーに保存しました。</string>
     <string name="toolswap_invalid">マシンサイズ内の有効な値を入力してください。</string>
     <string name="toolswap_unsupported">このファームウェアは交換位置の設定（M3102）に対応していません。デフォルト位置を使用します。</string>
+    <string name="guide_skip_confirm">このガイドをスキップしますか？\n\nキャリブレーションが必要です。設定をご覧ください。</string>
+    <string name="guide_skip_progress">ヒーターとレーザーをオフにしています…</string>
 </resources>

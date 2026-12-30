@@ -35,6 +35,8 @@ public class SockJsWebSocketProxy {
     }
 
     private volatile boolean running = false;
+    private static final int BIND_RETRY_MS = 5000;
+
     private ServerSocket serverSocket;
     private ExecutorService pool;
 
@@ -44,9 +46,7 @@ public class SockJsWebSocketProxy {
         pool = Executors.newCachedThreadPool();
         pool.execute(() -> {
             try {
-                serverSocket = new ServerSocket();
-                serverSocket.setReuseAddress(true);
-                serverSocket.bind(bindAddr != null
+                bind(bindAddr != null
                         ? new InetSocketAddress(bindAddr, externalPort)
                         : new InetSocketAddress(externalPort));
                 while (running) {
@@ -59,6 +59,27 @@ public class SockJsWebSocketProxy {
                 if (running) LogHelper.log(e);
             }
         });
+    }
+
+    /** Another app, such as the original FabScreen, may still use the port. Try again until it is free. */
+    private void bind(InetSocketAddress address) throws IOException {
+        for (int attempt = 0; ; attempt++) {
+            serverSocket = new ServerSocket();
+            try {
+                serverSocket.setReuseAddress(true);
+                serverSocket.bind(address);
+                return;
+            } catch (IOException e) {
+                serverSocket.close();
+                if (!running) throw e;
+                if (attempt == 0) LogHelper.log(e);
+            }
+            try {
+                Thread.sleep(BIND_RETRY_MS);
+            } catch (InterruptedException e) {
+                throw new IOException(e);
+            }
+        }
     }
 
     public synchronized void stop() {

@@ -724,4 +724,6 @@ Voulez-vous réétalonner maintenant ?</string>
     <string name="toolswap_saved">Enregistré dans le contrôleur.</string>
     <string name="toolswap_invalid">Veuillez saisir des valeurs valides dans les limites de la machine.</string>
     <string name="toolswap_unsupported">Ce micrologiciel ne gère pas de position de changement réglable (M3102). La position par défaut est utilisée.</string>
+    <string name="guide_skip_confirm">Passer ce guide ?\n\nCalibration nécessaire ! Voir les réglages.</string>
+    <string name="guide_skip_progress">Arrêt des chauffages et du laser…</string>
 </resources>

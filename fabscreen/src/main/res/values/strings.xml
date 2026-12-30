@@ -1206,4 +1206,6 @@ Possible causes:
     <string name="toolswap_saved">Saved in the controller.</string>
     <string name="toolswap_invalid">Please enter valid values within the machine size.</string>
     <string name="toolswap_unsupported">This controller firmware has no adjustable swap position (M3102). The default position is used.</string>
+    <string name="guide_skip_confirm">Skip this guide?\n\nCalibration required! See Settings.</string>
+    <string name="guide_skip_progress">Switching off heaters and laser…</string>
 </resources>

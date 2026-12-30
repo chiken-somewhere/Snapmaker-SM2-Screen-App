@@ -729,4 +729,6 @@ Möchten Sie die Kamera jetzt neu kalibrieren?</string>
     <string name="toolswap_saved">Im Controller gespeichert.</string>
     <string name="toolswap_invalid">Bitte gültige Werte innerhalb der Maschinengröße eingeben.</string>
     <string name="toolswap_unsupported">Diese Controller-Firmware kennt keine einstellbare Wechselposition (M3102). Es wird die Standardposition verwendet.</string>
+    <string name="guide_skip_confirm">Einführung überspringen?\n\nKalibrierung notwendig! Siehe Einstellungen.</string>
+    <string name="guide_skip_progress">Heizungen und Laser werden abgeschaltet…</string>
 </resources>

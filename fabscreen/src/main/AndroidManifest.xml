@@ -62,8 +62,10 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- configChanges: plugging a USB keyboard or hub must not restart the current page -->
         <activity
             android:name=".modules.home.MainActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:launchMode="singleTask"
             android:theme="@style/AppTheme.Activity">
             <intent-filter>
@@ -77,181 +79,228 @@
         </activity>
         <activity
             android:name=".modules.home.HomeActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <!-- Guide -->
         <activity
             android:name=".modules.welcome.WelcomeActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.guide3dp.Guide3DPActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.guidelaser.GuideLaserActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.guidecnc.GuideCNCActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guide10wlaser.Guide10wLaserActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guiderotary.laser.GuideRotaryLaserActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guiderotary.cnc.GuideRotaryCNCActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <!-- File & Print -->
         <activity
             android:name=".modules.browse.BrowseActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.preview.PreviewActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:launchMode="singleInstance"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.printsettings.PrintSettingsActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <!-- 3DP -->
         <activity
             android:name=".modules.calibration.CalibrationActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <!-- Laser -->
         <activity
             android:name=".modules.lasercalibration.LaserCalibrationActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <!-- CNC -->
         <activity
             android:name=".modules.cncoriginassistant.CNCOriginAssistantActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.cncbitassistant.CNCBitAssistantActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <!-- Control -->
         <activity
             android:name=".modules.control.ControlActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <!--  Settings -->
         <activity
             android:name=".modules.about.AboutActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.settings.SettingsActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.settings.firmware.SettingsFirmwareActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.print.PrintActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:launchMode="singleInstance"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.remote.RemoteActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:launchMode="singleInstance"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.emergencystop.EmergencyStopActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.factory.FactoryToolsActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.experiment.ExperimentActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.update.UpdateActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <!--    Add-on    -->
         <activity
             android:name=".modules.enclosure.EnclosureActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.airpurifier.AirPurifierActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.laser10wcamera.Laser10wCameraCalibrationActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name="fabscreen.libraries.legacy.view.ToastActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:launchMode="singleInstance"
             android:theme="@style/DialogTheme" />
         <activity
             android:name=".modules.settings.advancedlaser.laser10wthicknesscalibration.Laser10wThicknessMeasureCalibrationActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.dualextrudercalibration.entries.DualExtruderCalibrationEntriesActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.dualextrudercalibration.bedleveling.DualExtruderBedLevellingActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.dualextrudercalibration.zheight.DualExtruderZHeightCalibrationActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.dualextrudercalibration.xycalibration.DualExtruderXYCalibrationActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.dualextrudercalibration.sensor.DualExtruderSensorCalibrationActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
         <activity
             android:name=".modules.dualextrudercalibration.printcheck.CalibrationDualExtruderPrintCheckActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.loadfilament.DualExtruderLoadFilamentActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guidedualextruder.Guide3DPDualExtruderActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guidedualextruder.verticalleveling.GuideDualExtruderVerticalLevellingActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guidedualextruder.xycalibration.GuideDualExtruderXYCalibrationActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guidedualextruder.printcheck.Guide3DPDualExtruderPrintCheckActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guidedualextruder.complete.Guide3DPDualExtruderCompleteActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.settings.extendkit.SettingsExtendKitActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.settings.extendkit.SettingsQuickSwapParkingPositionActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guide40wlaser.Guide40wLaserActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity
             android:name=".modules.guide20wlaser.Guide20wLaserActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <activity android:name=".modules.guide2wlaser.Guide2wLaserActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />
 
         <receiver

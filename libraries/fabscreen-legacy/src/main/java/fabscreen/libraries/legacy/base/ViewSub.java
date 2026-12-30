@@ -168,12 +168,14 @@ public class ViewSub {
     public void setObservableUSBAttach(Observable<Boolean> fileManagerStateObservable) {
         Disposable disposable = fileManagerStateObservable.observeOn(AndroidSchedulers.mainThread())
                 .subscribe(isAttach -> {
+                    // No page has been opened yet
+                    if (mContext == null) return;
                     new ToastHelper.Builder()
                             .setDrawable(isAttach ? R.drawable.ic_usb_detected_80x80 : R.drawable.ic_usb_unplugged_80x80)
                             .setMessage(isAttach ? R.string.toast_usb_device_detected : R.string.toast_usb_device_unpuggled)
                             .build()
                             .showToast(mContext);
-                });
+                }, LogHelper::log);
     }
 
     FabScreenDialog fabFullScreenDialog;

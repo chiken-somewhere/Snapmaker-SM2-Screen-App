@@ -1,5 +1,6 @@
 package com.snapmaker.fabscreen;
 
+import com.snapmaker.fabscreen.modules.common.GuideSkipButton;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -55,6 +56,7 @@ public class FabScreenApplication extends BaseApplication {
         }
 
         sApplication = this;
+        registerActivityLifecycleCallbacks(new GuideSkipButton(getModel()));
 
         // Reload resources if we change locales/languages.
         int language = getModel().getPreferences().getUserSelectedLanguage();
