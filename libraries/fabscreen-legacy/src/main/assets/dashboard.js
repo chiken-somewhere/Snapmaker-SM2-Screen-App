@@ -204,7 +204,7 @@ async function selectTool(tool) {
     await api('/api/printer/tool', 'POST', { command: 'select', tool: 'tool' + tool });
     showActiveTool(tool);
   } catch (e) {
-    alert(e.message);
+    alert(toolError(e.message));
   }
 }
 
@@ -214,7 +214,7 @@ async function extrude(amount) {
   try {
     await api('/api/printer/tool', 'POST', body);
   } catch (e) {
-    alert(e.message);
+    alert(toolError(e.message));
   }
 }
 
@@ -228,23 +228,33 @@ async function setFan(i) {
   }
 }
 
-const isGerman = (navigator.language || '').toLowerCase().startsWith('de');
-const PAUSE_TEXT = isGerman ? {
-  user: 'Pausiert durch Benutzer',
-  filament: 'Pausiert: Filament ist leer',
-  lift: 'Pausiert: Düse wurde hochgedrückt',
-  door: 'Pausiert: Gehäusetür ist offen',
-  controller: 'Pausiert durch den Controller'
-} : {
-  user: 'Paused by user',
-  filament: 'Paused: filament has run out',
-  lift: 'Paused: nozzle was pushed up',
-  door: 'Paused: enclosure door is open',
-  controller: 'Paused by the controller'
+const EXT_TEXTS = {
+  en: { user: 'Paused by user', filament: 'Paused: filament has run out', lift: 'Paused: nozzle was pushed up', door: 'Paused: enclosure door is open', controller: 'Paused by the controller', fan: 'Part Fan', hold: 'Hold', cooldown: 'Cooldown', unknownTool: 'Active tool is unknown', cold: 'T{0} is too cold ({1} °C)', switchFailed: 'Switching the tool failed' },
+  de: { user: 'Pausiert durch Benutzer', filament: 'Pausiert: Filament ist leer', lift: 'Pausiert: Düse wurde hochgedrückt', door: 'Pausiert: Gehäusetür ist offen', controller: 'Pausiert durch den Controller', fan: 'Bauteillüfter', hold: 'Dauerhaft', cooldown: 'Abkühlen', unknownTool: 'Aktives Werkzeug ist unbekannt', cold: 'T{0} ist zu kalt ({1} °C)', switchFailed: 'Umschalten der Düse fehlgeschlagen' },
+  fr: { user: 'En pause par l’utilisateur', filament: 'En pause : plus de filament', lift: 'En pause : la buse a été soulevée', door: 'En pause : la porte du caisson est ouverte', controller: 'En pause par le contrôleur', fan: 'Ventilateur', hold: 'Maintenir', cooldown: 'Refroidir', unknownTool: 'Outil actif inconnu', cold: 'T{0} est trop froid ({1} °C)', switchFailed: 'Échec du changement de buse' },
+  es: { user: 'Pausado por el usuario', filament: 'Pausado: filamento agotado', lift: 'Pausado: la boquilla fue empujada hacia arriba', door: 'Pausado: la puerta de la carcasa está abierta', controller: 'Pausado por el controlador', fan: 'Ventilador', hold: 'Mantener', cooldown: 'Enfriar', unknownTool: 'Se desconoce la herramienta activa', cold: 'T{0} está demasiado frío ({1} °C)', switchFailed: 'No se pudo cambiar de boquilla' },
+  pl: { user: 'Wstrzymano przez użytkownika', filament: 'Wstrzymano: brak filamentu', lift: 'Wstrzymano: dysza została uniesiona', door: 'Wstrzymano: drzwi obudowy są otwarte', controller: 'Wstrzymano przez kontroler', fan: 'Wentylator', hold: 'Utrzymaj', cooldown: 'Schłodź', unknownTool: 'Aktywne narzędzie jest nieznane', cold: 'T{0} jest za zimne ({1} °C)', switchFailed: 'Nie udało się przełączyć dyszy' },
+  ja: { user: 'ユーザーが一時停止しました', filament: '一時停止：フィラメント切れ', lift: '一時停止：ノズルが押し上げられました', door: '一時停止：エンクロージャーのドアが開いています', controller: 'コントローラーが一時停止しました', fan: 'パーツファン', hold: '固定', cooldown: '冷却', unknownTool: '使用中のツールが不明です', cold: 'T{0} の温度が低すぎます（{1} °C）', switchFailed: 'ノズルの切り替えに失敗しました' },
+  zh: { user: '用户已暂停', filament: '已暂停：耗材用尽', lift: '已暂停：喷嘴被顶起', door: '已暂停：外罩门已打开', controller: '控制器已暂停', fan: '部件风扇', hold: '保持', cooldown: '冷却', unknownTool: '当前工具未知', cold: 'T{0} 温度过低（{1} °C）', switchFailed: '切换喷嘴失败' }
 };
+const PAUSE_REASONS = ['user', 'filament', 'lift', 'door', 'controller'];
+const EXT = EXT_TEXTS[(navigator.language || 'en').slice(0, 2).toLowerCase()] || EXT_TEXTS.en;
+setTxt('lblFan0', EXT.fan);
+setTxt('lblFan1', EXT.fan + ' T1');
+for (const el of document.querySelectorAll('.hold-txt')) el.textContent = EXT.hold;
+setTxt('btnCooldown', EXT.cooldown);
+
+// The messages of the server are English.
+function toolError(message) {
+  const cold = /T(\d) is too cold \((-?\d+)/.exec(message);
+  if (cold) return EXT.cold.replace('{0}', cold[1]).replace('{1}', cold[2]);
+  if (message.includes('Active tool is unknown')) return EXT.unknownTool;
+  if (message.includes('Switching the tool failed')) return EXT.switchFailed;
+  return message;
+}
 
 function showPauseReason(reason, errorBits) {
-  let text = PAUSE_TEXT[reason] || '';
+  let text = PAUSE_REASONS.includes(reason) ? EXT[reason] : '';
   if (reason === 'controller' && errorBits) text += ' (0x' + (errorBits >>> 0).toString(16).toUpperCase() + ')';
   $('pauseBox').classList.toggle('hide', !text);
   setTxt('pauseBox', text);
@@ -511,7 +521,7 @@ async function poll() {
       if (t.tool1) {
         $('rowT1').classList.remove('hide');
         dualExtruder = true;
-        setTxt('lblFan0', 'Part Fan T0');
+        setTxt('lblFan0', EXT.fan + ' T0');
         $('extTool').classList.remove('hide');
         setGauge('ringT1', 't1Act', 't1Tgt', t.tool1.actual, t.tool1.target, 300);
       }

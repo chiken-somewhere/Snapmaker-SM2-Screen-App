@@ -998,4 +998,50 @@
 
     <string name="settings_advance_laser_2w_crossline_indicator_x_offset">X 方向偏移</string>
     <string name="settings_advance_laser_2w_crossline_indicator_y_offset">Y 方向偏移</string>
+
+    <!-- Extensions -->
+    <string name="print_warning_nozzle_lifted_title">喷嘴被顶起</string>
+    <string name="print_warning_nozzle_lifted_content">喷嘴被顶起，打印已暂停。请清除障碍物并检查打印件，然后再继续。</string>
+    <string name="print_warning_nozzle_still_lifted_content">喷嘴仍被顶起。请清除障碍物后重试。</string>
+    <string name="nozzle_lifted_stay_paused">保持暂停</string>
+    <string name="part_fan">部件冷却风扇</string>
+    <string name="part_fan_tab">风扇</string>
+    <string name="part_fan_left">左部件冷却风扇 (T0)</string>
+    <string name="part_fan_right">右部件冷却风扇 (T1)</string>
+    <string name="part_fan_hold">保持数值，忽略 G-code 中的风扇指令</string>
+    <string name="control_tool_left">T0（左）</string>
+    <string name="control_tool_right">T1（右）</string>
+    <string name="home_restart_title">重启机器</string>
+    <string name="home_restart_desc">控制器和触摸屏将重新启动。未保存的设置将丢失，机器需要重新回原点。</string>
+    <string name="home_restart_hot">喷嘴仍然很热，建议先等待冷却。</string>
+    <string name="home_restart_confirm">重启</string>
+    <string name="home_restart_busy">机器正在运行，现在无法重启。</string>
+    <string name="preview_last_origin">使用上次的工作原点</string>
+    <string name="preview_last_origin_check">检查原点</string>
+    <string name="preview_last_origin_laser_desc">请佩戴激光防护眼镜。工具头将移动到此原点并从该处开始工作。仅在材料厚度和位置相同时使用。</string>
+    <string name="preview_last_origin_cnc_desc">请佩戴防护眼镜。刀具将移动到此原点并从该处开始工作。仅在刀具、材料厚度和位置相同时使用。</string>
+    <string name="toolswap_button">更换工具头</string>
+    <string name="toolswap_title">更换工具头</string>
+    <string name="toolswap_position">工具头更换位置</string>
+    <string name="toolswap_moving">正在移动到更换位置，Z 轴先移动。</string>
+    <string name="toolswap_busy">机器正在运行，现在无法更换工具头。</string>
+    <string name="toolswap_confirm">要进行更换吗？更换后需要重启！</string>
+    <string name="toolswap_cooling_title">正在冷却</string>
+    <string name="toolswap_cooling">所有加热已关闭。风扇将全速运转，直到喷嘴温度低于 60 °C。请勿拔下任何线缆。</string>
+    <string name="toolswap_power_off_title">正在断电</string>
+    <string name="toolswap_wait">请勿拔下任何线缆。请等待 %d 秒。</string>
+    <string name="toolswap_done_title">更换完成了吗？</string>
+    <string name="toolswap_done">请现在更换工具头。插入前请检查接头方向。\n\n需要重启。</string>
+    <string name="toolswap_power_failed">控制器未确认断电。更换工具头前，请用电源开关关闭机器。</string>
+    <string name="toolswap_failed">控制器未按预期响应，请重试。</string>
+    <string name="toolswap_position_desc">点击数值进行修改并保存，或移动工具头并采用其当前位置。</string>
+    <string name="toolswap_current">当前：</string>
+    <string name="toolswap_take_over">采用当前位置</string>
+    <string name="toolswap_save">保存数值</string>
+    <string name="toolswap_default">默认</string>
+    <string name="toolswap_go">前往该位置</string>
+    <string name="toolswap_saving">正在保存…</string>
+    <string name="toolswap_saved">已保存到控制器。</string>
+    <string name="toolswap_invalid">请输入机器尺寸范围内的有效数值。</string>
+    <string name="toolswap_unsupported">此控制器固件不支持可调更换位置 (M3102)，将使用默认位置。</string>
 </resources>

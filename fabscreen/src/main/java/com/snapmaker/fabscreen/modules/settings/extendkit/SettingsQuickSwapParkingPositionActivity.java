@@ -1,6 +1,7 @@
 package com.snapmaker.fabscreen.modules.settings.extendkit;
 
 import android.os.Bundle;
+import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
 
@@ -15,6 +16,8 @@ public class SettingsQuickSwapParkingPositionActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_default);
+        // The input fields are at the top, the keyboard must not squeeze the page.
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
 
         startQuickSwapSetUpParkingPosition();
     }

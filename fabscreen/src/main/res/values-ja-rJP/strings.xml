@@ -705,4 +705,50 @@
     <string name="laser_10W_dialog_temperature_too_high_desc">レーザーの寿命と性能に影響が出る可能性があります。サポートにご連絡ください。</string>
     <string name="laser_10W_dialog_changer_header">ツールヘッドが交換されました。カメラキャプチャーの結果を保証するには、カメラを再度キャリブレートすることをお勧めします。
 今すぐ再キャリブレートしますか？</string>
+
+    <!-- Extensions -->
+    <string name="print_warning_nozzle_lifted_title">ノズルが押し上げられました</string>
+    <string name="print_warning_nozzle_lifted_content">ノズルが押し上げられたため、印刷を一時停止しました。障害物を取り除き、造形物を確認してから再開してください。</string>
+    <string name="print_warning_nozzle_still_lifted_content">ノズルがまだ押し上げられています。障害物を取り除いて、もう一度お試しください。</string>
+    <string name="nozzle_lifted_stay_paused">一時停止のまま</string>
+    <string name="part_fan">パーツ冷却ファン</string>
+    <string name="part_fan_tab">ファン</string>
+    <string name="part_fan_left">パーツ冷却ファン 左 (T0)</string>
+    <string name="part_fan_right">パーツ冷却ファン 右 (T1)</string>
+    <string name="part_fan_hold">値を固定し、G-code のファン命令を無視</string>
+    <string name="control_tool_left">T0（左）</string>
+    <string name="control_tool_right">T1（右）</string>
+    <string name="home_restart_title">マシンを再起動</string>
+    <string name="home_restart_desc">コントローラーとタッチスクリーンが再起動します。保存されていない設定は失われ、再度ホーミングが必要です。</string>
+    <string name="home_restart_hot">ノズルがまだ熱くなっています。先に冷ますことをお勧めします。</string>
+    <string name="home_restart_confirm">再起動</string>
+    <string name="home_restart_busy">マシンが動作中のため、現在は再起動できません。</string>
+    <string name="preview_last_origin">前回の作業原点を使用</string>
+    <string name="preview_last_origin_check">原点を確認</string>
+    <string name="preview_last_origin_laser_desc">レーザー保護メガネを着用してください。ヘッドがこの原点に移動し、そこから作業を開始します。材料の厚さと位置が同じ場合にのみ使用してください。</string>
+    <string name="preview_last_origin_cnc_desc">保護メガネを着用してください。ビットがこの原点に移動し、そこから作業を開始します。ビット、材料の厚さ、位置が同じ場合にのみ使用してください。</string>
+    <string name="toolswap_button">ヘッド交換</string>
+    <string name="toolswap_title">ツールヘッド交換</string>
+    <string name="toolswap_position">ツールヘッド交換位置</string>
+    <string name="toolswap_moving">交換位置へ移動中です。先に Z 軸が動きます。</string>
+    <string name="toolswap_busy">マシンが動作中のため、現在は交換できません。</string>
+    <string name="toolswap_confirm">交換を行いますか？交換後に再起動が必要です。</string>
+    <string name="toolswap_cooling_title">冷却中</string>
+    <string name="toolswap_cooling">すべてのヒーターはオフです。ノズルが 60 °C 未満になるまでファンが全速で回ります。まだ何も取り外さないでください。</string>
+    <string name="toolswap_power_off_title">電源をオフにしています</string>
+    <string name="toolswap_wait">まだ何も取り外さないでください。%d 秒お待ちください。</string>
+    <string name="toolswap_done_title">交換は完了しましたか？</string>
+    <string name="toolswap_done">ツールヘッドを交換してください。差し込む前にコネクターの向きを確認してください。\n\n再起動が必要です。</string>
+    <string name="toolswap_power_failed">電源オフを確認できませんでした。交換する前に電源スイッチでマシンの電源を切ってください。</string>
+    <string name="toolswap_failed">コントローラーから正しい応答がありません。もう一度お試しください。</string>
+    <string name="toolswap_position_desc">値をタップして変更・保存するか、ヘッドを動かして現在位置を設定してください。</string>
+    <string name="toolswap_current">現在位置：</string>
+    <string name="toolswap_take_over">現在位置を設定</string>
+    <string name="toolswap_save">値を保存</string>
+    <string name="toolswap_default">デフォルト</string>
+    <string name="toolswap_go">位置へ移動</string>
+    <string name="toolswap_saving">保存中…</string>
+    <string name="toolswap_saved">コントローラーに保存しました。</string>
+    <string name="toolswap_invalid">マシンサイズ内の有効な値を入力してください。</string>
+    <string name="toolswap_unsupported">このファームウェアは交換位置の設定（M3102）に対応していません。デフォルト位置を使用します。</string>
 </resources>

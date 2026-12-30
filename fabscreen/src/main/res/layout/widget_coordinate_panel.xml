@@ -135,8 +135,9 @@
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
         android:layout_toEndOf="@id/view_widget_coordinate_absolute"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
+        android:baselineAligned="false"
+        android:gravity="center_horizontal|top"
+        android:orientation="horizontal">
 
         <fabscreen.libraries.legacy.view.ActionButton
             android:id="@+id/btn_widget_coordinate_home"
@@ -145,6 +146,16 @@
             app:ab_foreground="@drawable/control_btn_home"
             app:ab_size="normal"
             app:ab_title="@string/control_home" />
+
+        <fabscreen.libraries.legacy.view.ActionButton
+            android:id="@+id/btn_widget_coordinate_tool_swap"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="-12dp"
+            android:visibility="gone"
+            app:ab_foreground="@drawable/control_btn_set_origin"
+            app:ab_size="normal"
+            app:ab_title="@string/toolswap_button" />
 
     </LinearLayout>
 

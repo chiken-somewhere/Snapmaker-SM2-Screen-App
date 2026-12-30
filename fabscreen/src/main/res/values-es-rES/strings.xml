@@ -710,4 +710,49 @@ Posibles causas:
     <string name="laser_10W_dialog_changer_header">El cabezal de la herramienta se ha cambiado. Con el fin de garantizar el resultado de la Captura de cámara, le recomendamos volver a calibrar la cámara.
 ¿Quiere volver a calibrarla ahora?</string>
 
+    <!-- Extensions -->
+    <string name="print_warning_nozzle_lifted_title">Boquilla levantada</string>
+    <string name="print_warning_nozzle_lifted_content">La boquilla fue empujada hacia arriba y la impresión está en pausa. Retire el obstáculo y revise la impresión antes de continuar.</string>
+    <string name="print_warning_nozzle_still_lifted_content">La boquilla sigue levantada. Retire el obstáculo e inténtelo de nuevo.</string>
+    <string name="nozzle_lifted_stay_paused">Mantener en pausa</string>
+    <string name="part_fan">Ventilador de pieza</string>
+    <string name="part_fan_tab">Ventilador</string>
+    <string name="part_fan_left">Ventilador de pieza izquierdo (T0)</string>
+    <string name="part_fan_right">Ventilador de pieza derecho (T1)</string>
+    <string name="part_fan_hold">Mantener el valor, ignorar las órdenes de ventilador del G-code</string>
+    <string name="control_tool_left">T0 (izquierda)</string>
+    <string name="control_tool_right">T1 (derecha)</string>
+    <string name="home_restart_title">Reiniciar la máquina</string>
+    <string name="home_restart_desc">El controlador y la pantalla táctil se reiniciarán. Los ajustes no guardados se perderán y habrá que volver a llevar la máquina a su posición inicial.</string>
+    <string name="home_restart_hot">La boquilla aún está caliente. Es mejor dejar que se enfríe primero.</string>
+    <string name="home_restart_confirm">Reiniciar</string>
+    <string name="home_restart_busy">La máquina está ocupada y no se puede reiniciar ahora.</string>
+    <string name="preview_last_origin">Usar el último origen</string>
+    <string name="preview_last_origin_check">Comprobar el origen</string>
+    <string name="preview_last_origin_laser_desc">Use gafas de protección láser. El cabezal se mueve a este origen y el trabajo comienza allí. Úselo solo con el mismo grosor y la misma posición del material.</string>
+    <string name="preview_last_origin_cnc_desc">Use gafas de protección. La fresa se mueve a este origen y el trabajo comienza allí. Úselo solo con la misma fresa, el mismo grosor y la misma posición del material.</string>
+    <string name="toolswap_button">Cambiar cabezal</string>
+    <string name="toolswap_title">Cambio de cabezal</string>
+    <string name="toolswap_position">Posición de cambio</string>
+    <string name="toolswap_moving">Moviendo a la posición de cambio. Primero Z.</string>
+    <string name="toolswap_busy">La máquina está ocupada. No se puede cambiar el cabezal ahora.</string>
+    <string name="toolswap_confirm">¿Realizar el cambio? ¡Después será necesario reiniciar!</string>
+    <string name="toolswap_cooling_title">Enfriando</string>
+    <string name="toolswap_cooling">Todos los calentadores están apagados. Los ventiladores funcionan al máximo hasta que las boquillas bajen de 60 °C. No desconecte nada todavía.</string>
+    <string name="toolswap_power_off_title">Desconectando la corriente</string>
+    <string name="toolswap_wait">No desconecte nada todavía. Espere %d s.</string>
+    <string name="toolswap_done_title">¿Cambio realizado?</string>
+    <string name="toolswap_done">Cambie el cabezal ahora. Compruebe la orientación del conector antes de enchufarlo.\n\nEs necesario reiniciar.</string>
+    <string name="toolswap_power_failed">El controlador no confirmó la desconexión. Apague la máquina con el interruptor antes de cambiar el cabezal.</string>
+    <string name="toolswap_failed">El controlador no respondió como se esperaba. Inténtelo de nuevo.</string>
+    <string name="toolswap_position_desc">Toque un valor para cambiarlo y guárdelo, o mueva el cabezal y adopte su posición.</string>
+    <string name="toolswap_current">Actual:</string>
+    <string name="toolswap_take_over">Adoptar la actual</string>
+    <string name="toolswap_save">Guardar valores</string>
+    <string name="toolswap_default">Predeterminado</string>
+    <string name="toolswap_go">Ir a la posición</string>
+    <string name="toolswap_saving">Guardando…</string>
+    <string name="toolswap_saved">Guardado en el controlador.</string>
+    <string name="toolswap_invalid">Introduzca valores válidos dentro del tamaño de la máquina.</string>
+    <string name="toolswap_unsupported">Este firmware no admite una posición de cambio ajustable (M3102). Se usa la posición predeterminada.</string>
 </resources>

@@ -108,7 +108,7 @@
               <button class="btn-xs" onclick="presetTemp(200,60)">PLA (200/60)</button>
               <button class="btn-xs" onclick="presetTemp(240,80)">PETG (240/80)</button>
               <button class="btn-xs" onclick="presetTemp(250,100)">ABS (250/100)</button>
-              <button class="btn-xs" onclick="cooldown()">Cooldown</button>
+              <button id="btnCooldown" class="btn-xs" onclick="cooldown()">Cooldown</button>
             </div>
           </div>
           <div class="gauge-grid">
@@ -177,11 +177,11 @@
             </div>
             <div class="row fdm-only">
               <span id="lblFan0">Part Fan</span>
-              <div><input id="inFan0" type="number" min="0" max="100" value="0"> % <label class="fan-hold"><input id="chkFan0" type="checkbox" onchange="setFan(0)"> Hold</label> <button class="btn-sm" onclick="setFan(0)">Set</button></div>
+              <div><input id="inFan0" type="number" min="0" max="100" value="0"> % <label class="fan-hold"><input id="chkFan0" type="checkbox" onchange="setFan(0)"> <span class="hold-txt">Hold</span></label> <button class="btn-sm" onclick="setFan(0)">Set</button></div>
             </div>
             <div id="rowFan1" class="row fdm-only hide">
-              <span>Part Fan T1</span>
-              <div><input id="inFan1" type="number" min="0" max="100" value="0"> % <label class="fan-hold"><input id="chkFan1" type="checkbox" onchange="setFan(1)"> Hold</label> <button class="btn-sm" onclick="setFan(1)">Set</button></div>
+              <span id="lblFan1">Part Fan T1</span>
+              <div><input id="inFan1" type="number" min="0" max="100" value="0"> % <label class="fan-hold"><input id="chkFan1" type="checkbox" onchange="setFan(1)"> <span class="hold-txt">Hold</span></label> <button class="btn-sm" onclick="setFan(1)">Set</button></div>
             </div>
             <div class="row laser-only">
               <span>Laser Power</span>

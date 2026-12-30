@@ -22,6 +22,7 @@ import com.snapmaker.fabscreen.modules.common.DualExtruderNozzleWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.HeatedBedWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.LoadFilamentWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.NozzleWidgetPresenter;
+import com.snapmaker.fabscreen.modules.common.ToolSwapPresenter;
 
 import java.util.ArrayList;
 
@@ -190,6 +191,7 @@ public class ControlDualExtruder3DPFragment extends BaseFragment {
         mCoordinateXYZWidgetPresenter = new CoordinateXYZWidgetPresenter(getContext(), getModel(), disposables);
         mCoordinateXYZWidgetPresenter.bind(mViewPageAxes);
         mCoordinateXYZWidgetPresenter.connect();
+        new ToolSwapPresenter(getContext(), getModel(), disposables).bind(mViewPageAxes);
 
         mControlXYZPanelWidgetPresenter = new ControlXYZPanelWidgetPresenter(getContext(), getModel(), disposables);
         mControlXYZPanelWidgetPresenter.bind(mViewPageAxes, 0.1f, 1f, 10f);

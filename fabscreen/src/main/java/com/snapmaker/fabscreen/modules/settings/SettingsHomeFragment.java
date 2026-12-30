@@ -177,7 +177,7 @@ public class SettingsHomeFragment extends BaseFragment {
         int machineModel = getModel().getMachineController().getMachineModel();
         if (machineModel == Constants.MACHINE_MODEL_SNAPMAKER_A250 || machineModel == Constants.MACHINE_MODEL_SNAPMAKER_A350) {
             mItems.add(new SettingsItem(ITEM_ADVANCED_QUICK_SWAP_SET_UP, R.string.settings_quick_swap_and_bracing_kit_status, 0));
-            mItems.add(new SettingsItem(ITEM_ADVANCED_MACHINE_PARK_POSITION, R.string.settings_quick_swap_park_for_easy_swap, 0));
+            mItems.add(new SettingsItem(ITEM_ADVANCED_MACHINE_PARK_POSITION, R.string.toolswap_position, 0));
         }
 
 

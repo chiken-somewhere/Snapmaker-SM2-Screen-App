@@ -114,6 +114,21 @@ public class FabFullScreenDialog {
         return this;
     }
 
+    public FabFullScreenDialog setCancelable(boolean cancelable) {
+        mDialog.setCancelable(cancelable);
+        return this;
+    }
+
+    public FabFullScreenDialog hidePositive() {
+        mBtnPositive.setVisibility(View.INVISIBLE);
+        return this;
+    }
+
+    public FabFullScreenDialog hideNegative() {
+        mBtnNegative.setVisibility(View.INVISIBLE);
+        return this;
+    }
+
     public void show() {
         mDialog.show();
     }

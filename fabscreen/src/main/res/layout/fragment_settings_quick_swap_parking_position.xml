@@ -5,63 +5,209 @@
     android:layout_height="match_parent"
     android:background="@color/default_theme_background"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    android:focusableInTouchMode="true">
 
-    <include layout="@layout/widget_top_bar_back_only" />
+    <include layout="@layout/widget_top_bar" />
 
-    <ImageView
-        android:id="@+id/iv_quick_swap_parking_position"
-        android:layout_width="112dp"
-        android:layout_height="112dp"
-        android:layout_marginTop="@dimen/margin_layout_40"
-        android:contentDescription="@string/all_quick_swap_kit"
-        android:src="@drawable/pic_quick_swap_parking_position_112x112"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/top_bar" />
-
-    <TextView
-        android:id="@+id/tv_quick_swap_park_position_title"
+    <LinearLayout
+        android:id="@+id/view_toolswap_values"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/margin_layout_40"
-        android:layout_marginTop="@dimen/margin_layout_40"
-        android:layout_marginEnd="@dimen/margin_layout_40"
-        android:text="@string/settings_quick_swap_park_for_easy_swap_title"
-        android:textAlignment="center"
-        android:textColor="@color/default_theme_title"
-        android:textSize="@dimen/font_size_h3"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/iv_quick_swap_parking_position" />
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margin_layout_16"
+        android:paddingEnd="@dimen/margin_layout_16"
+        android:layout_marginTop="@dimen/margin_layout_5"
+        app:layout_constraintTop_toBottomOf="@id/top_bar">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/margin_layout_5"
+            android:layout_marginEnd="@dimen/margin_layout_5"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/control_x"
+                android:textColor="@color/default_theme_desc1"
+                android:textSize="@dimen/font_size_h5" />
+
+            <EditText
+                android:id="@+id/et_toolswap_x"
+                style="@style/AppTheme.EditText.DefaultEditText"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/height_edit_text_45"
+                android:hint="@string/all_0_00"
+                android:imeOptions="actionDone"
+                android:inputType="numberDecimal"
+                android:selectAllOnFocus="true" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/margin_layout_5"
+            android:layout_marginEnd="@dimen/margin_layout_5"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/control_y"
+                android:textColor="@color/default_theme_desc1"
+                android:textSize="@dimen/font_size_h5" />
+
+            <EditText
+                android:id="@+id/et_toolswap_y"
+                style="@style/AppTheme.EditText.DefaultEditText"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/height_edit_text_45"
+                android:hint="@string/all_0_00"
+                android:imeOptions="actionDone"
+                android:inputType="numberDecimal"
+                android:selectAllOnFocus="true" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/margin_layout_5"
+            android:layout_marginEnd="@dimen/margin_layout_5"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/control_z"
+                android:textColor="@color/default_theme_desc1"
+                android:textSize="@dimen/font_size_h5" />
+
+            <EditText
+                android:id="@+id/et_toolswap_z"
+                style="@style/AppTheme.EditText.DefaultEditText"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/height_edit_text_45"
+                android:hint="@string/all_0_00"
+                android:imeOptions="actionDone"
+                android:inputType="numberDecimal"
+                android:selectAllOnFocus="true" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
     <TextView
-        android:id="@+id/tv_quick_swap_park_position_desc"
+        android:id="@+id/tv_toolswap_info"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/margin_layout_40"
-        android:layout_marginTop="@dimen/margin_layout_20"
-        android:layout_marginEnd="@dimen/margin_layout_40"
-        android:text="@string/settings_quick_swap_park_for_easy_swap_desc"
-        android:textAlignment="center"
+        android:layout_marginTop="@dimen/margin_layout_5"
+        android:maxLines="3"
+        android:minLines="2"
+        android:paddingStart="@dimen/margin_layout_20"
+        android:paddingEnd="@dimen/margin_layout_20"
         android:textColor="@color/default_theme_desc1"
-        android:lineSpacingMultiplier="1.2"
-        android:textSize="@dimen/font_size_h5"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_quick_swap_park_position_title" />
+        android:textSize="@dimen/font_size_h6"
+        app:layout_constraintTop_toBottomOf="@id/view_toolswap_values" />
 
-    <Button
-        android:id="@+id/btn_quick_swap_park_position_start"
-        style="@style/AppTheme.Button.BlueButton"
+    <TextView
+        android:id="@+id/tv_toolswap_current"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/height_button_45"
-        android:layout_marginStart="@dimen/margin_layout_40"
-        android:layout_marginEnd="@dimen/margin_layout_40"
-        android:layout_marginBottom="120dp"
-        android:text="@string/settings_quick_swap_park"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_layout_5"
+        android:paddingStart="@dimen/margin_layout_20"
+        android:paddingEnd="@dimen/margin_layout_20"
+        android:textColor="@color/default_theme_title"
+        android:textSize="@dimen/font_size_h6"
+        app:layout_constraintTop_toBottomOf="@id/tv_toolswap_info" />
+
+    <FrameLayout
+        android:id="@+id/view_toolswap_jog"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/view_toolswap_buttons_1"
+        app:layout_constraintTop_toBottomOf="@id/tv_toolswap_current">
+
+        <include layout="@layout/widget_control_panel_xyz_axes" />
+
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/view_toolswap_buttons_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margin_layout_16"
+        android:paddingEnd="@dimen/margin_layout_16"
+        android:layout_marginBottom="@dimen/margin_layout_5"
+        app:layout_constraintBottom_toTopOf="@id/view_toolswap_buttons_2">
+
+        <Button
+            android:id="@+id/btn_toolswap_take_over"
+            style="@style/AppTheme.Button.DefaultButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_marginStart="@dimen/margin_layout_5"
+            android:layout_marginEnd="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/toolswap_take_over"
+            android:textSize="@dimen/font_size_h6" />
+
+        <Button
+            android:id="@+id/btn_toolswap_save"
+            style="@style/AppTheme.Button.DefaultButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_marginStart="@dimen/margin_layout_5"
+            android:layout_marginEnd="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/toolswap_save"
+            android:textSize="@dimen/font_size_h6" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/view_toolswap_buttons_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margin_layout_16"
+        android:paddingEnd="@dimen/margin_layout_16"
+        android:layout_marginBottom="@dimen/margin_layout_10"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <Button
+            android:id="@+id/btn_toolswap_default"
+            style="@style/AppTheme.Button.DefaultButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_marginStart="@dimen/margin_layout_5"
+            android:layout_marginEnd="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/toolswap_default"
+            android:textSize="@dimen/font_size_h6" />
+
+        <Button
+            android:id="@+id/btn_toolswap_go"
+            style="@style/AppTheme.Button.BlueButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_marginStart="@dimen/margin_layout_5"
+            android:layout_marginEnd="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/toolswap_go"
+            android:textSize="@dimen/font_size_h6" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
