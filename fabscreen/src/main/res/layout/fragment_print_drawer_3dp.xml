@@ -28,6 +28,8 @@
 
         <include layout="@layout/fragment_print_settings_3dp_page_work_speed" />
 
+        <include layout="@layout/widget_part_fan" />
+
         <include layout="@layout/fragment_print_settings_add_on_enclosure" />
 
         <include layout="@layout/fragment_print_settings_add_on_air_purifier" />

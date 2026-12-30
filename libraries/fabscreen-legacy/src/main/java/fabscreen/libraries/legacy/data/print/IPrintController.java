@@ -143,4 +143,15 @@ public interface IPrintController {
     float getOverrideZOffset();
 
     float getOverrideZOffset(int which);
+
+    // Part cooling fans, speed 0-255
+
+    /**
+     * @param hold true: keep this value and ignore M106/M107 of the job, false: valid until the next M106/M107
+     */
+    void setFan(int which, int speed, boolean hold);
+
+    int getFanSpeed(int which);
+
+    boolean isFanHeld(int which);
 }

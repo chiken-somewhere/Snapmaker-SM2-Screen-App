@@ -683,4 +683,26 @@ Mögliche Ursachen:
     <string name="laser_10W_dialog_changer_header">Der Werkzeugkopf wurde ausgetauscht. Um das Ergebnis der Kameraerfassung zu gewährleisten, empfehlen wir Ihnen, die Kamera neu zu kalibrieren.
 Möchten Sie die Kamera jetzt neu kalibrieren?</string>
 
+
+    <!-- Extensions -->
+    <string name="print_warning_nozzle_lifted_title">Düse hochgedrückt</string>
+    <string name="print_warning_nozzle_lifted_content">Die Düse wurde hochgedrückt, der Druck ist pausiert. Entfernen Sie das Hindernis und prüfen Sie den Druck, bevor Sie fortsetzen.</string>
+    <string name="print_warning_nozzle_still_lifted_content">Die Düse ist noch hochgedrückt. Entfernen Sie das Hindernis und versuchen Sie es erneut.</string>
+    <string name="nozzle_lifted_stay_paused">Pausiert lassen</string>
+    <string name="part_fan">Bauteillüfter</string>
+    <string name="part_fan_tab">Bauteil-\nlüfter</string>
+    <string name="part_fan_left">Bauteillüfter links (T0)</string>
+    <string name="part_fan_right">Bauteillüfter rechts (T1)</string>
+    <string name="part_fan_hold">Dauerhaft: Lüfterbefehle im G-Code ignorieren</string>
+    <string name="control_tool_left">T0 (links)</string>
+    <string name="control_tool_right">T1 (rechts)</string>
+    <string name="home_restart_title">Maschine neu starten</string>
+    <string name="home_restart_desc">Controller und Touchscreen starten neu. Nicht gespeicherte Einstellungen gehen verloren, danach ist neues Homing nötig.</string>
+    <string name="home_restart_hot">Die Düse ist noch heiß. Besser zuerst abkühlen lassen.</string>
+    <string name="home_restart_confirm">Neu starten</string>
+    <string name="home_restart_busy">Die Maschine arbeitet gerade und kann nicht neu gestartet werden.</string>
+    <string name="preview_last_origin">Letzten Origin verwenden</string>
+    <string name="preview_last_origin_check">Origin prüfen</string>
+    <string name="preview_last_origin_laser_desc">Laserschutzbrille tragen. Der Kopf fährt zu diesem Origin und startet dort. Nur bei gleicher Materialdicke und Position verwenden.</string>
+    <string name="preview_last_origin_cnc_desc">Schutzbrille tragen. Der Fräser fährt zu diesem Origin und startet dort. Nur bei gleichem Fräser, gleicher Materialdicke und Position verwenden.</string>
 </resources>

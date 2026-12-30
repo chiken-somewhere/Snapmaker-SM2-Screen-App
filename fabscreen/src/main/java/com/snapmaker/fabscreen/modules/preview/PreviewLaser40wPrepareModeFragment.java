@@ -49,6 +49,7 @@ public class PreviewLaser40wPrepareModeFragment extends BaseFragment {
 
     private void initView() {
         setTitle(R.string.laser_choose_mode);
+        new LastOriginLauncher((PreviewActivity) requireActivity(), getModel(), disposables, this::onClickManualMode).bind(getView());
         mHeadType = mViewModel.getHeadType();
         mIvModeAuto.setImageResource(R.drawable.pic_laser_10w_mode_auto_240x80);
         mIvModeManual.setImageResource(R.drawable.pic_laser_10w_mode_manual_240x80);

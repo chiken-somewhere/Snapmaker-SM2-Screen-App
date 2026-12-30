@@ -45,6 +45,7 @@ public class PreviewLaserPrepareModeFragment extends BaseFragment {
 
     private void initView() {
         setTitle(R.string.laser_choose_mode);
+        new LastOriginLauncher((PreviewActivity) requireActivity(), getModel(), disposables, this::onClickManualMode).bind(getView());
         mHeadType = mViewModel.getHeadType();
         if (mHeadType == Constants.HEAD_LASER) {
             mIvModeAuto.setImageResource(R.drawable.pic_laser_mode_auto_240x80);

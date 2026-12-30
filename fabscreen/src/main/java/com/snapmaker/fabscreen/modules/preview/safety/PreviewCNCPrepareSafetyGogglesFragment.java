@@ -11,6 +11,7 @@ import androidx.annotation.Nullable;
 import com.snapmaker.fabscreen.R;
 import fabscreen.libraries.legacy.base.BaseFragment;
 import fabscreen.libraries.legacy.base.BaseViewModel;
+import com.snapmaker.fabscreen.modules.preview.LastOriginLauncher;
 import com.snapmaker.fabscreen.modules.preview.PreviewActivity;
 
 import butterknife.BindView;
@@ -44,6 +45,7 @@ public class PreviewCNCPrepareSafetyGogglesFragment extends BaseFragment {
     }
 
     private void initView() {
+        new LastOriginLauncher((PreviewActivity) requireActivity(), getModel(), disposables, this::onClickNext).bind(getView());
         mTvTitle.setText(R.string.all_safety_goggles);
         mTvContent.setText(R.string.guide_cnc_safety_goggles_content);
     }

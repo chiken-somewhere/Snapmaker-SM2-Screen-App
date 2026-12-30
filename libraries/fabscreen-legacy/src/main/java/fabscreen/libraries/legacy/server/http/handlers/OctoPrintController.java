@@ -42,6 +42,8 @@ import io.reactivex.disposables.Disposable;
 
 @RestController
 public class OctoPrintController extends BaseRequestHandler {
+    private static final int MIN_EXTRUDE_TEMPERATURE = 170;
+
     private final CompositeDisposable mDisposable = new CompositeDisposable();
 
     private JSONObject readJsonBody(HttpRequest request) {
@@ -139,6 +141,9 @@ public class OctoPrintController extends BaseRequestHandler {
             res.put("state", state);
             res.put("temperature", temps);
             res.put("sd", new JSONObject().put("ready", true));
+            // Snapmaker extension, unknown to OctoPrint clients
+            res.put("pauseReason", getModel().getMachineController().getPauseReason().getKey());
+            res.put("errorBits", getModel().getMachineController().getLastErrorBits());
             response.setStatus(StatusCode.SC_OK);
             response.setBody(new JsonBody(res));
         } catch (JSONException e) {
@@ -292,15 +297,130 @@ public class OctoPrintController extends BaseRequestHandler {
             }
             int amount = body.optInt("amount", 0);
             int speed = body.optInt("speed", 150);
+            if (isDualExtruder()) {
+                String error = prepareExtruder(body.optString("tool", ""));
+                if (error != null) {
+                    sendError(response, error);
+                    return;
+                }
+            }
             sendSingleGcodeSync("G91");
             sendSingleGcodeSync("G1 E" + amount + " F" + speed);
             sendSingleGcodeSync("G90");
+            response.setStatus(StatusCode.SC_NO_CONTENT);
+        } else if ("select".equals(cmd)) {
+            if (isPrinting) {
+                response.setStatus(StatusCode.SC_CONFLICT);
+                return;
+            }
+            int which = parseTool(body.optString("tool", ""));
+            if (which < 0) {
+                response.setStatus(StatusCode.SC_BAD_REQUEST);
+                return;
+            }
+            if (isDualExtruder() && !selectExtruder(which)) {
+                sendError(response, "Switching the tool failed");
+                return;
+            }
             response.setStatus(StatusCode.SC_NO_CONTENT);
         } else if ("offset".equals(cmd)) {
           response.setStatus(StatusCode.SC_NO_CONTENT);
         } else {
             response.setStatus(StatusCode.SC_BAD_REQUEST);
         }
+    }
+
+    private boolean isDualExtruder() {
+        return getModel().getMachineController().getHeadType() == Constants.HEAD_3DP_DUAL_EXTRUDER;
+    }
+
+    private static int parseTool(String tool) {
+        if ("tool0".equals(tool)) return 0;
+        if ("tool1".equals(tool)) return 1;
+        return -1;
+    }
+
+    private int getActiveExtruder() {
+        try {
+            return getModel().getSlaveComputer().getActivatedExtruder()
+                    .timeout(2, TimeUnit.SECONDS)
+                    .blockingFirst();
+        } catch (Exception e) {
+            LogHelper.log(e);
+            return -1;
+        }
+    }
+
+    private boolean selectExtruder(int which) {
+        try {
+            return getModel().getSlaveComputer().switchToExtruder(which)
+                    .timeout(60, TimeUnit.SECONDS)
+                    .blockingFirst();
+        } catch (Exception e) {
+            LogHelper.log(e);
+            return false;
+        }
+    }
+
+    /**
+     * Same behaviour as on the touchscreen: a hot nozzle is selected automatically before extruding.
+     *
+     * @return error message or null
+     */
+    private String prepareExtruder(String tool) {
+        final int active = getActiveExtruder();
+        if (active < 0) return "Active tool is unknown";
+        int which = parseTool(tool);
+        if (which < 0) which = active;
+
+        FabPacketContent.MachineStatus status = getModel().getMachineController().getMachineStatus();
+        final int temperature = which == 0 ? status.headTemperature : status.extruder1Temperature;
+        if (temperature < MIN_EXTRUDE_TEMPERATURE) {
+            return "T" + which + " is too cold (" + temperature + " \u00B0C)";
+        }
+        if (which != active && !selectExtruder(which)) return "Switching the tool failed";
+        return null;
+    }
+
+    private void sendError(HttpResponse response, String message) {
+        response.setStatus(StatusCode.SC_CONFLICT);
+        try {
+            response.setBody(new JsonBody(new JSONObject().put("error", message)));
+        } catch (JSONException e) {
+            LogHelper.log(e);
+        }
+    }
+
+    /**
+     * Part cooling fans. While printing "hold" keeps the value against M106/M107 of the job.
+     */
+    @PostMapping("/api/snapmaker/fan")
+    void setPartFan(HttpRequest request, HttpResponse response) {
+        if (!OctoPrintAuthManager.ensureAuthorized(request, response)) return;
+        JSONObject body = readJsonBody(request);
+        final int fan = body.optInt("fan", -1);
+        final int percent = body.optInt("percent", -1);
+        if (getModel().getMachineController().getWorkType() != MachineController.WorkType.FDM) {
+            response.setStatus(StatusCode.SC_CONFLICT);
+            return;
+        }
+        if (fan < 0 || fan > (isDualExtruder() ? 1 : 0) || percent < 0 || percent > 100) {
+            response.setStatus(StatusCode.SC_BAD_REQUEST);
+            return;
+        }
+
+        int speed = Math.round(percent * 255 / 100f);
+        final boolean isPrinting = MachinePrintJobState.isStatePrinting(
+                getModel().getPrintController().getPrintJobState().getValue());
+        if (isPrinting) {
+            // Do not round the value if only the hold switch was changed.
+            final int current = getModel().getPrintController().getFanSpeed(fan);
+            if (Math.round(current * 100 / 255f) == percent) speed = current;
+            getModel().getPrintController().setFan(fan, speed, body.optBoolean("hold", false));
+        } else {
+            sendSingleGcodeSync("M106 P" + fan + " S" + speed);
+        }
+        response.setStatus(StatusCode.SC_NO_CONTENT);
     }
 
     @PostMapping("/api/printer/bed")

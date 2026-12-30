@@ -149,6 +149,8 @@ public class HomeFragment extends BaseFragment {
     @BindView(R.id.tv_dual_extruder_temp_r)
     TextView mTvDualExtruderTempR;
 
+    private static final int RESTART_HOT_TEMPERATURE = 60;
+
     private FabConfirm mModuleConfirmDialog;
     private boolean mVersionUpdateNotificationFlag = true;
     private boolean mIsLaserModuleGuideCompleted = true;
@@ -849,4 +851,39 @@ public class HomeFragment extends BaseFragment {
         Router.getInstance().routeToFilesPage().start(getContext());
     }
 
+    @OnClick(R.id.btn_home_restart)
+    void onClickRestart() {
+        final FabPacketContent.MachineStatus status = getModel().getMachineController().getMachineStatus();
+        if (status.printerStatus != 0) {
+            FabConfirm.create(getContext())
+                    .setDescription(R.string.home_restart_busy)
+                    .setConfirm(R.string.all_confirm, (dialog, which) -> dialog.dismiss())
+                    .show();
+            return;
+        }
+
+        final boolean isFDM = getModel().getMachineController().getWorkType() == MachineController.WorkType.FDM;
+        final boolean isHot = isFDM && (status.headTemperature > RESTART_HOT_TEMPERATURE
+                || status.extruder1Temperature > RESTART_HOT_TEMPERATURE);
+        String message = getString(R.string.home_restart_desc);
+        if (isHot) {
+            message += "\n\n" + getString(R.string.home_restart_hot);
+        }
+
+        FabFullScreenDialog.create(getContext())
+                .setIcon(R.drawable.pic_dialog_warning_72x72)
+                .setTitle(R.string.home_restart_title)
+                .setMessage(message)
+                .setPositive(R.string.home_restart_confirm, (dialog, which) -> {
+                    dialog.dismiss();
+                    Logger.i("Restarting machine by user.");
+                    // The controller also switches off the power supply of the screen, there will be no answer.
+                    getModel().getSlaveComputer().sendGcode("M1999")
+                            .observeOn(AndroidSchedulers.mainThread())
+                            .as(bindToLifecycle())
+                            .subscribe(response -> { /**/ }, LogHelper::log);
+                })
+                .setNegative(R.string.all_cancel, (dialog, which) -> dialog.dismiss())
+                .show();
+    }
 }

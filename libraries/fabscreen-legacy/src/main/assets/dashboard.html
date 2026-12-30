@@ -37,6 +37,7 @@
         </div>
         <div class="panel-bd">
           <div class="kv"><span>Status</span><strong id="stText">Connecting...</strong></div>
+          <div id="pauseBox" class="pause-box hide"></div>
           <div class="kv"><span>File</span><strong id="jobFile">None</strong></div>
           <img id="jobThumb" class="job-thumb hide" alt="">
           <div class="kv"><span>Elapsed</span><strong id="timeEl">00:00</strong></div>
@@ -107,7 +108,7 @@
               <button class="btn-xs" onclick="presetTemp(200,60)">PLA (200/60)</button>
               <button class="btn-xs" onclick="presetTemp(240,80)">PETG (240/80)</button>
               <button class="btn-xs" onclick="presetTemp(250,100)">ABS (250/100)</button>
-              <button class="btn-xs" onclick="presetTemp(0,0)">Cooldown</button>
+              <button class="btn-xs" onclick="cooldown()">Cooldown</button>
             </div>
           </div>
           <div class="gauge-grid">
@@ -174,6 +175,14 @@
               <span>Flow (M221)</span>
               <div><input id="inFlow" type="number" min="10" max="200" value="100"> % <button class="btn-sm" onclick="gcode('M221 S'+$('inFlow').value)">Set</button></div>
             </div>
+            <div class="row fdm-only">
+              <span id="lblFan0">Part Fan</span>
+              <div><input id="inFan0" type="number" min="0" max="100" value="0"> % <label class="fan-hold"><input id="chkFan0" type="checkbox" onchange="setFan(0)"> Hold</label> <button class="btn-sm" onclick="setFan(0)">Set</button></div>
+            </div>
+            <div id="rowFan1" class="row fdm-only hide">
+              <span>Part Fan T1</span>
+              <div><input id="inFan1" type="number" min="0" max="100" value="0"> % <label class="fan-hold"><input id="chkFan1" type="checkbox" onchange="setFan(1)"> Hold</label> <button class="btn-sm" onclick="setFan(1)">Set</button></div>
+            </div>
             <div class="row laser-only">
               <span>Laser Power</span>
               <div><input id="inLaserPwr" type="number" min="0" max="100" value="100"> % <button class="btn-sm" onclick="setLaserPower(+$('inLaserPwr').value)">Set</button></div>
@@ -204,10 +213,10 @@
             <div class="row">
               <span>Tool &amp; Length</span>
               <div>
-                <select id="extTool" class="motion hide" onchange="selectTool(this.value)">
-                  <option value="tool0">T0</option>
-                  <option value="tool1">T1</option>
-                </select>
+                <span id="extTool" class="hide">
+                  <button id="btnTool0" class="motion btn-sm" onclick="selectTool(0)">T0</button>
+                  <button id="btnTool1" class="motion btn-sm" onclick="selectTool(1)">T1</button>
+                </span>
                 <input id="extLen" class="motion" type="number" min="1" max="100" value="10"> mm
               </div>
             </div>

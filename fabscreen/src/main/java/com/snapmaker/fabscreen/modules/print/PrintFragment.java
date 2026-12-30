@@ -25,6 +25,7 @@ import fabscreen.libraries.legacy.data.Constants;
 import fabscreen.libraries.legacy.data.MachineController;
 import fabscreen.libraries.legacy.data.print.IPrintController;
 import fabscreen.libraries.legacy.data.print.MachinePrintJobState;
+import fabscreen.libraries.legacy.data.print.PauseReason;
 import fabscreen.libraries.legacy.lib.DateHelper;
 import fabscreen.libraries.legacy.lib.LogHelper;
 import fabscreen.libraries.legacy.lib.file.IFile;
@@ -411,6 +412,8 @@ public class PrintFragment extends BaseFragment {
                 }, LogHelper::log);
         mCompositeDisposable.add(sub);
 
+        subscribeNozzleLift();
+
         // reset door detection flag before print start.
         getModel().getMachineController().clearEnclosureDoorFlag();
 
@@ -484,6 +487,8 @@ public class PrintFragment extends BaseFragment {
                     }
                 }, LogHelper::log);
         mCompositeDisposable.add(sub);
+
+        subscribeNozzleLift();
 
         // reset door detection flag before print start.
         getModel().getMachineController().clearEnclosureDoorFlag();
@@ -763,6 +768,52 @@ public class PrintFragment extends BaseFragment {
             getModel().getMachineController().clearFilamentOutFlag();
             getModel().getPrintController().resume();
         }
+    }
+
+    @SuppressLint("AutoDispose")
+    private void subscribeNozzleLift() {
+        Disposable sub = getModel().getMachineController().getPauseReasonObservable()
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(reason -> {
+                    if (reason == PauseReason.NOZZLE_LIFTED) {
+                        getModel().getPrintController().getTickCounter().stop();
+                        handleNozzleLifted(false);
+                    }
+                }, LogHelper::log);
+        mCompositeDisposable.add(sub);
+    }
+
+    private void handleNozzleLifted(boolean stillLifted) {
+        if (getContext() == null) return;
+        Logger.i("Paused, nozzle is lifted.");
+
+        FabFullScreenDialog.create(getContext())
+                .setIcon(R.drawable.pic_warning_nozzle_lifted_120x120)
+                .setTitle(R.string.print_warning_nozzle_lifted_title)
+                .setMessage(stillLifted ? R.string.print_warning_nozzle_still_lifted_content : R.string.print_warning_nozzle_lifted_content)
+                .setPositive(R.string.all_resume, (dialog, which) -> {
+                    dialog.dismiss();
+                    resumeFromNozzleLift();
+                })
+                .setNegative(R.string.nozzle_lifted_stay_paused, (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+
+    private void resumeFromNozzleLift() {
+        getModel().getMachineController().checkNozzleLifted()
+                .observeOn(AndroidSchedulers.mainThread())
+                .as(bindToLifecycle())
+                .subscribe(isLifted -> {
+                    if (isLifted) {
+                        handleNozzleLifted(true);
+                    } else {
+                        getModel().getMachineController().clearNozzleLift();
+                        mViewModel.requestPrintResume();
+                    }
+                }, e -> {
+                    // No answer: stay paused, the resume button of the print page still works.
+                    LogHelper.log(e);
+                });
     }
 
     private void handleEnclosureDoorPaused() {

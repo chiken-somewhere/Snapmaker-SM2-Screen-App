@@ -86,7 +86,7 @@ subprojects {
                         }
                     }
                     original {
-                        storeFile file('platform_aosp.jks')
+                        storeFile rootProject.file('platform_aosp.jks')
                         keyAlias 'platform'
                         keyPassword 'android'
                         storePassword 'android'

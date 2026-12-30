@@ -1,5 +1,6 @@
 package fabscreen.libraries.legacy.data.print;
 
+import fabscreen.libraries.legacy.data.Constants;
 import com.orhanobut.logger.Logger;
 
 import java.util.concurrent.TimeUnit;
@@ -34,6 +35,7 @@ public class BatchPrintController implements IPrintController {
     private boolean mNeedOverrideInitialTemperature = false;
 
     private OnAirGcodeModifier mGcodeModifier = new OnAirGcodeModifier();
+    private final FanOverride mFanOverride = new FanOverride();
     @Deprecated
     private PrintListener mListener;
     private GcodePlayer mGcodePlayer = new GcodePlayer();
@@ -135,6 +137,7 @@ public class BatchPrintController implements IPrintController {
     private void prepare() {
         compositeDisposable.clear();
         clearBatch();
+        prepareFans();
         compositeDisposable.add(
                 mSlaveComputer.getBatchGcodeResponseSubject()
                         .observeOn(AndroidSchedulers.mainThread())
@@ -430,6 +433,8 @@ public class BatchPrintController implements IPrintController {
                     // Override flag will reset if all initial temperature G-code was override.
                     mNeedOverrideInitialTemperature = !mGcodeModifier.IsAllInitialCodeOverride();
                 }
+
+                line = mFanOverride.process(line);
 
                 // Replace comments in G-code code
                 int index = line.indexOf(";");
@@ -831,4 +836,73 @@ public class BatchPrintController implements IPrintController {
         return mGcodeModifier.getOverrideLaserPower();
     }
 
+    //region Part cooling fans
+    @Override
+    public void setFan(int which, int speed, boolean hold) {
+        int value = mFanOverride.set(which, speed, hold);
+        if (value >= 0) {
+            sendFan(which, value);
+        }
+    }
+
+    @Override
+    public int getFanSpeed(int which) {
+        return mFanOverride.getCurrent(which);
+    }
+
+    @Override
+    public boolean isFanHeld(int which) {
+        return mFanOverride.isHeld(which);
+    }
+
+    private void sendFan(int which, int speed) {
+        if (mFanOverride.isDual()) {
+            mSlaveComputer.setToolheadFanSpeed(which, speed)
+                    .take(1)
+                    .timeout(3, TimeUnit.SECONDS)
+                    .subscribe(result -> { /**/ }, LogHelper::log);
+        } else {
+            // The single extruder does not answer the fan request, use G-code instead.
+            mSlaveComputer.sendGcode("M106 P0 S" + speed)
+                    .take(1)
+                    .timeout(10, TimeUnit.SECONDS)
+                    .subscribe(result -> { /**/ }, LogHelper::log);
+        }
+    }
+
+    private void prepareFans() {
+        final boolean dual = mSlaveComputer.getMachineStatus().headStatus == Constants.HEAD_3DP_DUAL_EXTRUDER;
+        mFanOverride.reset(dual);
+
+        // M107 at the end of the job was rewritten as well, so switch held fans off when the job is over.
+        compositeDisposable.add(mMachinePrintStateSubject
+                .filter(state -> state == MachinePrintJobState.PRINT_JOB_STATE_FINISHED
+                        || state == MachinePrintJobState.PRINT_JOB_STATE_IDLE)
+                .subscribe(state -> {
+                    for (int i = 0; i < FanOverride.FAN_COUNT; i++) {
+                        if (mFanOverride.isHeld(i)) {
+                            mFanOverride.release(i);
+                            sendFan(i, 0);
+                        }
+                    }
+                }, LogHelper::log));
+
+        if (!dual) return;
+
+        compositeDisposable.add(mSlaveComputer.getActivatedExtruder()
+                .take(1)
+                .timeout(3, TimeUnit.SECONDS)
+                .subscribe(mFanOverride::setInitialTool, LogHelper::log));
+
+        // Lines which are already buffered in the controller can still change a held fan, so repeat the held value.
+        compositeDisposable.add(Observable.interval(5, TimeUnit.SECONDS)
+                .filter(tick -> mMachinePrintStateSubject.getValue() == MachinePrintJobState.PRINT_JOB_STATE_PRINTING)
+                .subscribe(tick -> {
+                    for (int i = 0; i < FanOverride.FAN_COUNT; i++) {
+                        int held = mFanOverride.getHeld(i);
+                        if (held >= 0) sendFan(i, held);
+                    }
+                }, LogHelper::log));
+    }
+    //endregion
 }

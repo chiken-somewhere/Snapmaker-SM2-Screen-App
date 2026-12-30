@@ -17,6 +17,7 @@ import com.snapmaker.fabscreen.modules.common.DualExtruderZOffsetWidgetPresenter
 import com.snapmaker.fabscreen.modules.common.EnclosureControlWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.FeedRateWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.HeatedBedWidgetPresenter;
+import com.snapmaker.fabscreen.modules.common.PartFanWidgetPresenter;
 
 import java.util.ArrayList;
 
@@ -51,6 +52,8 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
     View mViewPageFeedRate;
     @BindView(R.id.view_print_settings_3dp_dual_extruder_page_flow_rate)
     View mViewPageFlowRate;
+    @BindView(R.id.view_print_settings_part_fan)
+    View mViewPagePartFan;
     @BindView(R.id.view_print_settings_add_on_enclosure)
     View mViewPageEnclosure;
     @BindView(R.id.view_print_settings_add_on_air_purifier)
@@ -68,6 +71,7 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
     private DualExtruderZOffsetWidgetPresenter mDualExtruderRightZOffsetWidgetPresenter;
     private FeedRateWidgetPresenter mFeedRateWidgetPresenter;
     private DualExtruderFlowRateWidgetPresenter mDualExtruderFlowRateWidgetPresenter;
+    private PartFanWidgetPresenter mPartFanWidgetPresenter;
     private EnclosureControlWidgetPresenter mEnclosureControlWidgetPresenter;
     private AirPurifierControlWidgetPresenter mAirPurifierControlWidgetPresenter;
 
@@ -105,6 +109,7 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
         initRightZOffsetPage();
         initFeedRatePage();
         initDualExtruderFlowRatePage();
+        initPartFanPage();
 
         if (mIsEnclosurePlugged) {
             initEnclosurePage();
@@ -126,6 +131,7 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.print_right_z_offset_with_crlf, R.drawable.btn_all_z_offset_normal_64x64));
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.print_feed_rate, R.drawable.btn_all_work_speed_normal_64x64));
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.print_flow_rate, R.drawable.btn_all_flow_rate_normal_64x64));
+        mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.part_fan_tab, R.drawable.btn_all_part_fan_normal_64x64));
 
         // enclosure
         if (mIsEnclosurePlugged) {
@@ -152,6 +158,7 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
         views.add(mViewPageRightZOffset);
         views.add(mViewPageFeedRate);
         views.add(mViewPageFlowRate);
+        views.add(mViewPagePartFan);
 
         if (mIsEnclosurePlugged) {
             views.add(mViewPageEnclosure);
@@ -233,6 +240,11 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
         mDualExtruderFlowRateWidgetPresenter.connectPrint();
     }
 
+    private void initPartFanPage() {
+        mPartFanWidgetPresenter = new PartFanWidgetPresenter(getContext(), getModel(), disposables);
+        mPartFanWidgetPresenter.bind(mViewPagePartFan, true);
+    }
+
     private void initEnclosurePage() {
         mEnclosureControlWidgetPresenter = new EnclosureControlWidgetPresenter(getContext(), getModel(), disposables);
         mEnclosureControlWidgetPresenter.bind(mViewPageEnclosure);
@@ -256,6 +268,7 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
         if (!getModel().getPrintController().getOverrideHeatedBedTemperatureDirty()) {
             mHeatedBedWidgetPresenter.setTargetValue(machineStatus.bedTargetTemperature);
         }
+        mPartFanWidgetPresenter.update();
     }
 
     @Override

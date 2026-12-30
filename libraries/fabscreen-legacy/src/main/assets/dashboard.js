@@ -5,6 +5,7 @@ const workType = Number(window.SM_WORKTYPE || 0);
 let currentStep = 10, encLed = 0, encFan = 0, purOn = false, crosshairOn = false, weakBeamOn = false, safeLaserPower = null, isHighPowerLaser = false;
 let manualAuthOpen = false, wasUnauth = false;
 let polling = false, addonPolling = false;
+let dualExtruder = false, activeTool = 0, isPrinting = false;
 let cachedFiles = [], cmdHistory = [], cmdIdx = -1;
 const lastCache = {};
 
@@ -181,13 +182,87 @@ async function setBed(target) {
 }
 
 async function presetTemp(nozzle, bed) {
-  $('inT0').value = nozzle;
+  const tool = dualExtruder && activeTool === 1 ? 1 : 0;
+  $('inT' + tool).value = nozzle;
   $('inBed').value = bed;
-  await Promise.all([setTool(0, nozzle), setBed(bed)]);
+  await Promise.all([setTool(tool, nozzle), setBed(bed)]);
 }
 
-const selectTool = tool => api('/api/printer/tool', 'POST', { command: 'select', tool });
-const extrude = amount => api('/api/printer/tool', 'POST', { command: 'extrude', amount });
+async function cooldown() {
+  const targets = dualExtruder ? { tool0: 0, tool1: 0 } : { tool0: 0 };
+  await Promise.all([api('/api/printer/tool', 'POST', { command: 'target', targets }), setBed(0)]);
+  poll();
+}
+
+function showActiveTool(tool) {
+  activeTool = tool;
+  for (const i of [0, 1]) $('btnTool' + i).classList.toggle('btn-pri', i === tool);
+}
+
+async function selectTool(tool) {
+  try {
+    await api('/api/printer/tool', 'POST', { command: 'select', tool: 'tool' + tool });
+    showActiveTool(tool);
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function extrude(amount) {
+  const body = { command: 'extrude', amount };
+  if (dualExtruder && activeTool >= 0) body.tool = 'tool' + activeTool;
+  try {
+    await api('/api/printer/tool', 'POST', body);
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+async function setFan(i) {
+  const percent = Math.max(0, Math.min(100, Math.round(+$('inFan' + i).value || 0)));
+  $('inFan' + i).value = percent;
+  try {
+    await api('/api/snapmaker/fan', 'POST', { fan: i, percent, hold: $('chkFan' + i).checked });
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+const isGerman = (navigator.language || '').toLowerCase().startsWith('de');
+const PAUSE_TEXT = isGerman ? {
+  user: 'Pausiert durch Benutzer',
+  filament: 'Pausiert: Filament ist leer',
+  lift: 'Pausiert: Düse wurde hochgedrückt',
+  door: 'Pausiert: Gehäusetür ist offen',
+  controller: 'Pausiert durch den Controller'
+} : {
+  user: 'Paused by user',
+  filament: 'Paused: filament has run out',
+  lift: 'Paused: nozzle was pushed up',
+  door: 'Paused: enclosure door is open',
+  controller: 'Paused by the controller'
+};
+
+function showPauseReason(reason, errorBits) {
+  let text = PAUSE_TEXT[reason] || '';
+  if (reason === 'controller' && errorBits) text += ' (0x' + (errorBits >>> 0).toString(16).toUpperCase() + ')';
+  $('pauseBox').classList.toggle('hide', !text);
+  setTxt('pauseBox', text);
+}
+
+function showFans(fans) {
+  fans.forEach((f, i) => {
+    if (i === 1) $('rowFan1').classList.remove('hide');
+    // Do not overwrite a value the user is just typing.
+    if (!isPrinting || document.activeElement === $('inFan' + i)) return;
+    if (lastCache['fan' + i] !== f.percent) {
+      lastCache['fan' + i] = f.percent;
+      $('inFan' + i).value = f.percent;
+    }
+    $('chkFan' + i).checked = f.hold;
+  });
+}
+
 const home = axes => api('/api/printer/printhead', 'POST', { command: 'home', axes });
 
 function jog(d) {
@@ -377,6 +452,8 @@ async function pollAddons() {
       $('btnPur').textContent = purOn ? 'ON' : 'OFF';
       $('btnPur').className = purOn ? 'btn-pri btn-sm' : 'btn-sm';
     }
+    if (a.activeTool != null) showActiveTool(a.activeTool);
+    if (a.fans) showFans(a.fans);
     if (a.isLaser) {
       $('btnCrosshair').classList.toggle('hide', !a.hasCrosshair);
       isHighPowerLaser = !!a.isHighPowerLaser;
@@ -419,6 +496,9 @@ async function poll() {
     if (b.className !== cls) b.className = cls;
     setTxt('stateBadge', st.toUpperCase());
     setTxt('stText', st);
+    showPauseReason(p.pauseReason, p.errorBits);
+    isPrinting = f.printing || f.paused;
+    for (const i of [0, 1]) $('chkFan' + i).disabled = !isPrinting;
 
     $('btnPause').disabled = !f.printing;
     $('btnResume').disabled = !f.paused;
@@ -430,6 +510,8 @@ async function poll() {
       setGauge('ringT0', 't0Act', 't0Tgt', t.tool0.actual, t.tool0.target, 300);
       if (t.tool1) {
         $('rowT1').classList.remove('hide');
+        dualExtruder = true;
+        setTxt('lblFan0', 'Part Fan T0');
         $('extTool').classList.remove('hide');
         setGauge('ringT1', 't1Act', 't1Tgt', t.tool1.actual, t.tool1.target, 300);
       }

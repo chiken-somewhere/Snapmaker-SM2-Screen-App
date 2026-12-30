@@ -68,4 +68,16 @@
 
     </LinearLayout>
 
+    <Button
+        android:id="@+id/btn_preview_last_origin"
+        style="@style/AppTheme.Button.DefaultButton"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/height_button_45"
+        android:layout_marginStart="@dimen/margin_layout_40"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="@dimen/margin_layout_40"
+        android:layout_marginBottom="95dp"
+        android:text="@string/preview_last_origin"
+        android:visibility="gone" />
+
 </RelativeLayout>

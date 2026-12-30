@@ -13,6 +13,47 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <LinearLayout
+        android:id="@+id/view_control_select_tool"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/default_theme_primary"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margin_layout_20"
+        android:paddingEnd="@dimen/margin_layout_20"
+        android:paddingBottom="@dimen/margin_layout_10"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/widget_coordinate_panel">
+
+        <Button
+            android:id="@+id/btn_control_select_t0"
+            style="@style/AppTheme.Button"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="@dimen/margin_layout_10"
+            android:layout_weight="1"
+            android:background="@drawable/control_btn_select_tool"
+            android:text="@string/control_tool_left"
+            android:textAllCaps="false"
+            android:textColor="@color/default_theme_title"
+            android:textSize="@dimen/font_size_h5" />
+
+        <Button
+            android:id="@+id/btn_control_select_t1"
+            style="@style/AppTheme.Button"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:background="@drawable/control_btn_select_tool"
+            android:text="@string/control_tool_right"
+            android:textAllCaps="false"
+            android:textColor="@color/default_theme_title"
+            android:textSize="@dimen/font_size_h5" />
+
+    </LinearLayout>
+
     <include
         layout="@layout/widget_control_panel_xyz_axes"
         android:layout_width="0dp"
@@ -21,6 +62,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/widget_coordinate_panel" />
+        app:layout_constraintTop_toBottomOf="@id/view_control_select_tool" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

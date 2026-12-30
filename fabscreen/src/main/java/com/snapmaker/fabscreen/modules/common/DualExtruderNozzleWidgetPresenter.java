@@ -526,6 +526,15 @@ public class DualExtruderNozzleWidgetPresenter extends BasePresenter {
         addDisposable(sub);
     }
 
+    public Observable<Integer> getActiveExtruderObservable() {
+        return mActiveExtruderSubject.hide();
+    }
+
+    /** Switch the tool without extruding. */
+    public Observable<Boolean> selectExtruder(int which) {
+        return switchExtruder(which).take(1);
+    }
+
     private Observable<Boolean> switchExtruder(int which) {
         return getModel().getSlaveComputer().switchToExtruder(which).doOnNext(result -> updateActiveExtruder());
     }

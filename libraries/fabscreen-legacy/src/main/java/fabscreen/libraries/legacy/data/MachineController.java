@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 
 import fabscreen.libraries.legacy.data.print.IPrintController;
 import fabscreen.libraries.legacy.data.print.MachinePrintJobState;
+import fabscreen.libraries.legacy.data.print.PauseReason;
 import fabscreen.libraries.legacy.data.serial.fabpacket.FabPacketContent;
 import fabscreen.libraries.legacy.data.version.VersionRequirement;
 import fabscreen.libraries.legacy.data.version.VersionRequirementManager;
@@ -92,6 +93,14 @@ public class MachineController {
 
     private Disposable printStateSubscription;
 
+    // Pause reason
+    private static final long NOZZLE_LIFT_PAUSE_WINDOW_MS = 60_000;
+    private final BehaviorSubject<PauseReason> mPauseReasonSubject = BehaviorSubject.createDefault(PauseReason.NONE);
+    private volatile long mNozzleLiftTime = 0;
+    private volatile int mLastErrorBits = 0;
+    private volatile boolean mCheckingNozzleLift = false;
+    private Disposable mPauseReasonSubscription;
+
     MachineController(ISlaveComputer slaveComputer, ILaserCameraController laserCameraController, IPrintController printController,
                       Preferences preferences, VersionRequirementManager versionRequirementManager) {
         mSlaveComputer = slaveComputer;
@@ -170,12 +179,27 @@ public class MachineController {
                 .subscribe(errors -> {
                     if (errors.bits == 0) return;
 
+                    mLastErrorBits = errors.bits;
+                    // The answer to our own lift check must not trigger the other warnings again.
+                    if (mCheckingNozzleLift) return;
+
+                    final boolean isNozzleLifted = (errors.bits & FabPacketContent.MachineErrors.NOZZLE_LIFTED) != 0;
+                    if (isNozzleLifted) {
+                        mNozzleLiftTime = android.os.SystemClock.elapsedRealtime();
+                    }
+
                     boolean isEnclosureDoorOpened = (errors.bits & FabPacketContent.MachineErrors.ENCLOSURE_DOOR_OPEN) != 0;
                     final boolean isFilamentOut = (errors.bits & FabPacketContent.MachineErrors.PRINT_FILAMENT_ERROR) != 0;
                     final boolean isNozzleMaxExceed = (errors.bits & FabPacketContent.MachineErrors.NOZZLE_TEMPERATURE_MAX_EXCEED) != 0;
 
-                    mEnclosureDoorSubject.onNext(isEnclosureDoorOpened);
-                    m3DPFilamentSubject.onNext(isFilamentOut);
+                    // The controller always reports all active errors. A lifted nozzle must not repeat warnings
+                    // which are already shown.
+                    if (!isNozzleLifted || isEnclosureDoorOpened != mEnclosureDoorSubject.getValue()) {
+                        mEnclosureDoorSubject.onNext(isEnclosureDoorOpened);
+                    }
+                    if (!isNozzleLifted || isFilamentOut != m3DPFilamentSubject.getValue()) {
+                        m3DPFilamentSubject.onNext(isFilamentOut);
+                    }
                     mNozzleTemperatureMaxExceed.onNext(isNozzleMaxExceed);
                 }, LogHelper::log);
         disposables.add(sub);
@@ -479,6 +503,7 @@ public class MachineController {
     // Print business
     public void setPrintController(IPrintController printController) {
         mPrintController = printController;
+        observePauseReason();
         if (printStateSubscription != null && !printStateSubscription.isDisposed()) {
             disposables.remove(printStateSubscription);
             printStateSubscription.dispose();
@@ -498,6 +523,89 @@ public class MachineController {
                     }
                 }, LogHelper::log);
         disposables.add(printStateSubscription);
+    }
+
+    private void observePauseReason() {
+        if (mPauseReasonSubscription != null) {
+            disposables.remove(mPauseReasonSubscription);
+        }
+        mPauseReasonSubscription = mPrintController.getPrintJobStateObservable()
+                .distinctUntilChanged()
+                .subscribe(state -> {
+                    switch (state) {
+                        case PRINT_JOB_STATE_PAUSING:
+                            setPauseReason(m3DPFilamentSubject.getValue() ? PauseReason.FILAMENT : PauseReason.USER);
+                            break;
+                        case PRINT_JOB_STATE_PAUSED:
+                            // PRINTING -> PAUSED without PAUSING: the controller paused by itself.
+                            if (mPauseReasonSubject.getValue() == PauseReason.NONE) {
+                                setPauseReason(findControllerPauseReason());
+                            }
+                            break;
+                        case PRINT_JOB_STATE_RESUMING:
+                            break;
+                        default:
+                            if (state == MachinePrintJobState.PRINT_JOB_STATE_STARTING) {
+                                mNozzleLiftTime = 0;
+                            }
+                            if (state == MachinePrintJobState.PRINT_JOB_STATE_PRINTING) {
+                                // The controller only starts or resumes with filament and closed door, drop old flags.
+                                if (m3DPFilamentSubject.getValue()) clearFilamentOutFlag();
+                                if (mEnclosureDoorSubject.getValue()) clearEnclosureDoorFlag();
+                            }
+                            setPauseReason(PauseReason.NONE);
+                            break;
+                    }
+                }, LogHelper::log);
+        disposables.add(mPauseReasonSubscription);
+    }
+
+    private PauseReason findControllerPauseReason() {
+        if (m3DPFilamentSubject.getValue()) return PauseReason.FILAMENT;
+        if (mIsEnclosureDoorDetectionEnabled && mEnclosureDoorSubject.getValue()) return PauseReason.DOOR;
+        if (mNozzleLiftTime > 0
+                && android.os.SystemClock.elapsedRealtime() - mNozzleLiftTime < NOZZLE_LIFT_PAUSE_WINDOW_MS) {
+            return PauseReason.NOZZLE_LIFTED;
+        }
+        return PauseReason.CONTROLLER;
+    }
+
+    private void setPauseReason(PauseReason reason) {
+        if (mPauseReasonSubject.getValue() != reason) {
+            Logger.i("Pause reason: %s", reason.getKey());
+            mPauseReasonSubject.onNext(reason);
+        }
+    }
+
+    public PauseReason getPauseReason() {
+        return mPauseReasonSubject.getValue();
+    }
+
+    public Observable<PauseReason> getPauseReasonObservable() {
+        return mPauseReasonSubject.hide();
+    }
+
+    /** Error bits of the last error report, only for display. */
+    public int getLastErrorBits() {
+        return mLastErrorBits;
+    }
+
+    /**
+     * Ask the controller whether the nozzle is still pushed up.
+     */
+    public Observable<Boolean> checkNozzleLifted() {
+        return Observable.defer(() -> {
+            mCheckingNozzleLift = true;
+            return mSlaveComputer.getMachineErrors(3000);
+        })
+                .take(1)
+                .map(errors -> (errors.bits & FabPacketContent.MachineErrors.NOZZLE_LIFTED) != 0)
+                .delay(100, TimeUnit.MILLISECONDS)
+                .doFinally(() -> mCheckingNozzleLift = false);
+    }
+
+    public void clearNozzleLift() {
+        mNozzleLiftTime = 0;
     }
 
     public Observable<Boolean> getPowerOutageObservable() {

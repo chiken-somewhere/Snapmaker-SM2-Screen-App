@@ -465,6 +465,8 @@ public class FabPacketContent {
         public static final int PRINT_POWER_OFF = 1 << 6;
         public static final int NOZZLE_TEMPERATURE_MAX_EXCEED = 1 << 14;
         public static final int ENCLOSURE_DOOR_OPEN = 1 << 21;
+        // Dual extruder: raised nozzle does not match the active extruder (nozzle was pushed up)
+        public static final int NOZZLE_LIFTED = 1 << 23;
 
         public int bits;
 

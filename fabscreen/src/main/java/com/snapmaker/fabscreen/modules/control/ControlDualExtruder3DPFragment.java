@@ -1,5 +1,7 @@
 package com.snapmaker.fabscreen.modules.control;
 
+import com.orhanobut.logger.Logger;
+import java.util.concurrent.TimeUnit;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -229,11 +231,46 @@ public class ControlDualExtruder3DPFragment extends BaseFragment {
         mDualExtruderNozzleWidgetPresenter = new DualExtruderNozzleWidgetPresenter(getContext(), getModel(), disposables, inflater);
         mDualExtruderNozzleWidgetPresenter.bind(mViewPageDualExtruderNozzle);
         mDualExtruderNozzleWidgetPresenter.connectStatus();
+        initSelectTool();
 
 //        mDualExtruderNozzleWidgetPresenter.getIsLoadingObservable()
 //                .observeOn(AndroidSchedulers.mainThread())
 //                .as(bindToLifecycle())
 //                .subscribe(isLoading -> mBtnBack.setVisibility(isLoading ? View.INVISIBLE : View.VISIBLE));
+    }
+
+    private void initSelectTool() {
+        if (mIsRotaryAvailable) return;
+
+        mViewPageAxes.findViewById(R.id.view_control_select_tool).setVisibility(View.VISIBLE);
+        final Button btnT0 = mViewPageAxes.findViewById(R.id.btn_control_select_t0);
+        final Button btnT1 = mViewPageAxes.findViewById(R.id.btn_control_select_t1);
+        btnT0.setOnClickListener(v -> selectTool(0, btnT0, btnT1));
+        btnT1.setOnClickListener(v -> selectTool(1, btnT0, btnT1));
+
+        mDualExtruderNozzleWidgetPresenter.getActiveExtruderObservable()
+                .observeOn(AndroidSchedulers.mainThread())
+                .as(bindToLifecycle())
+                .subscribe(which -> {
+                    btnT0.setActivated(which == 0);
+                    btnT1.setActivated(which == 1);
+                }, LogHelper::log);
+    }
+
+    private void selectTool(int which, Button btnT0, Button btnT1) {
+        btnT0.setEnabled(false);
+        btnT1.setEnabled(false);
+        mDualExtruderNozzleWidgetPresenter.selectExtruder(which)
+                .timeout(60, TimeUnit.SECONDS)
+                .observeOn(AndroidSchedulers.mainThread())
+                .doFinally(() -> {
+                    btnT0.setEnabled(true);
+                    btnT1.setEnabled(true);
+                })
+                .as(bindToLifecycle())
+                .subscribe(success -> {
+                    if (!success) Logger.w("Switching to T%d failed.", which);
+                }, LogHelper::log);
     }
 
     private void initControlHeatedBed() {

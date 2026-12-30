@@ -15,6 +15,7 @@ import com.snapmaker.fabscreen.modules.common.AirPurifierControlWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.EnclosureControlWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.FeedRateWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.HeatedBedWidgetPresenter;
+import com.snapmaker.fabscreen.modules.common.PartFanWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.NozzleWidgetPresenter;
 import com.snapmaker.fabscreen.modules.common.ZOffsetWidgetPresenter;
 
@@ -47,6 +48,8 @@ public class PrintDrawer3DPFragment extends BaseFragment implements PrintActivit
     View mViewPageZOffset;
     @BindView(R.id.view_print_settings_3dp_page_work_speed)
     View mViewPageFeedRate;
+    @BindView(R.id.view_print_settings_part_fan)
+    View mViewPagePartFan;
     @BindView(R.id.view_print_settings_add_on_enclosure)
     View mViewPageEnclosure;
     @BindView(R.id.view_print_settings_add_on_air_purifier)
@@ -61,6 +64,7 @@ public class PrintDrawer3DPFragment extends BaseFragment implements PrintActivit
     private HeatedBedWidgetPresenter mHeatedBedWidgetPresenter;
     private ZOffsetWidgetPresenter mZOffsetWidgetPresenter;
     private FeedRateWidgetPresenter mFeedRateWidgetPresenter;
+    private PartFanWidgetPresenter mPartFanWidgetPresenter;
     private EnclosureControlWidgetPresenter mEnclosureControlWidgetPresenter;
     private AirPurifierControlWidgetPresenter mAirPurifierControlWidgetPresenter;
 
@@ -96,6 +100,7 @@ public class PrintDrawer3DPFragment extends BaseFragment implements PrintActivit
         initHeatedBedPage();
         initZOffsetPage();
         initFeedRatePage();
+        initPartFanPage();
 
         if (mIsEnclosurePlugged) {
             initEnclosurePage();
@@ -116,6 +121,7 @@ public class PrintDrawer3DPFragment extends BaseFragment implements PrintActivit
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.print_heated_bed, R.drawable.btn_all_heated_bed_normal_64x64));
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.print_z_offset, R.drawable.btn_all_z_offset_normal_64x64));
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.print_feed_rate, R.drawable.btn_all_work_speed_normal_64x64));
+        mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.part_fan_tab, R.drawable.btn_all_part_fan_normal_64x64));
 
         // enclosure
         if (mIsEnclosurePlugged) {
@@ -140,6 +146,7 @@ public class PrintDrawer3DPFragment extends BaseFragment implements PrintActivit
         views.add(mViewPageHeatedBed);
         views.add(mViewPageZOffset);
         views.add(mViewPageFeedRate);
+        views.add(mViewPagePartFan);
 
         if (mIsEnclosurePlugged) {
             views.add(mViewPageEnclosure);
@@ -197,6 +204,11 @@ public class PrintDrawer3DPFragment extends BaseFragment implements PrintActivit
         }
     }
 
+    private void initPartFanPage() {
+        mPartFanWidgetPresenter = new PartFanWidgetPresenter(getContext(), getModel(), disposables);
+        mPartFanWidgetPresenter.bind(mViewPagePartFan, false);
+    }
+
     private void initEnclosurePage() {
         mEnclosureControlWidgetPresenter = new EnclosureControlWidgetPresenter(getContext(), getModel(), disposables);
         mEnclosureControlWidgetPresenter.bind(mViewPageEnclosure);
@@ -219,6 +231,7 @@ public class PrintDrawer3DPFragment extends BaseFragment implements PrintActivit
         if (!getModel().getPrintController().getOverrideHeatedBedTemperatureDirty()) {
             mHeatedBedWidgetPresenter.setTargetValue(machineStatus.bedTargetTemperature);
         }
+        mPartFanWidgetPresenter.update();
     }
 
     @Override

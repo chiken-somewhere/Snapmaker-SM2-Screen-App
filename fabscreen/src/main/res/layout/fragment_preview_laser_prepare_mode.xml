@@ -30,7 +30,7 @@
                 android:layout_width="240dp"
                 android:layout_height="80dp"
                 android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/margin_layout_40"
+                android:layout_marginTop="@dimen/margin_layout_10"
                 android:contentDescription="@string/todo"
                 android:src="@drawable/pic_laser_mode_auto_240x80" />
 
@@ -41,7 +41,7 @@
                 android:layout_above="@id/btn_preview_laser_prepare_auto"
                 android:layout_marginStart="@dimen/margin_layout_20"
                 android:layout_marginEnd="@dimen/margin_layout_20"
-                android:layout_marginBottom="@dimen/margin_layout_20"
+                android:layout_marginBottom="@dimen/margin_layout_10"
                 android:text="@string/preview_auto_mode_desc"
                 android:textAlignment="center"
                 android:textColor="@color/default_theme_desc1"
@@ -55,7 +55,7 @@
                 android:layout_alignParentBottom="true"
                 android:layout_marginStart="@dimen/margin_layout_40"
                 android:layout_marginEnd="@dimen/margin_layout_40"
-                android:layout_marginBottom="@dimen/margin_layout_20"
+                android:layout_marginBottom="@dimen/margin_layout_10"
                 android:text="@string/preview_auto_mode" />
 
         </RelativeLayout>
@@ -75,7 +75,7 @@
                 android:layout_width="240dp"
                 android:layout_height="80dp"
                 android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/margin_layout_40"
+                android:layout_marginTop="@dimen/margin_layout_10"
                 android:contentDescription="@string/todo"
                 android:src="@drawable/pic_laser_mode_manual_240x80" />
 
@@ -86,7 +86,7 @@
                 android:layout_above="@id/btn_preview_laser_prepare_manual"
                 android:layout_marginStart="@dimen/margin_layout_20"
                 android:layout_marginEnd="@dimen/margin_layout_20"
-                android:layout_marginBottom="@dimen/margin_layout_20"
+                android:layout_marginBottom="@dimen/margin_layout_10"
                 android:text="@string/preview_manual_mode_desc"
                 android:textAlignment="center"
                 android:textColor="@color/default_theme_desc1"
@@ -100,10 +100,27 @@
                 android:layout_alignParentBottom="true"
                 android:layout_marginStart="@dimen/margin_layout_40"
                 android:layout_marginEnd="@dimen/margin_layout_40"
-                android:layout_marginBottom="@dimen/margin_layout_20"
+                android:layout_marginBottom="@dimen/margin_layout_10"
                 android:text="@string/preview_manual_mode" />
 
         </RelativeLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/margin_layout_5"
+            android:background="@color/default_theme_background" />
+
+        <Button
+            android:id="@+id/btn_preview_last_origin"
+            style="@style/AppTheme.Button.DefaultButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_marginStart="@dimen/margin_layout_40"
+            android:layout_marginTop="@dimen/margin_layout_10"
+            android:layout_marginEnd="@dimen/margin_layout_40"
+            android:layout_marginBottom="@dimen/margin_layout_10"
+            android:text="@string/preview_last_origin"
+            android:visibility="gone" />
 
     </LinearLayout>
 

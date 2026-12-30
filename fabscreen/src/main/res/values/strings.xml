@@ -1160,4 +1160,26 @@ Possible causes:
 
     <string name="settings_advance_laser_2w">2W Laser Settings</string>
 
+
+    <!-- Extensions -->
+    <string name="print_warning_nozzle_lifted_title">Nozzle Lifted</string>
+    <string name="print_warning_nozzle_lifted_content">The nozzle was pushed up and the print was paused. Remove the obstacle and check the print before you resume.</string>
+    <string name="print_warning_nozzle_still_lifted_content">The nozzle is still pushed up. Remove the obstacle and try again.</string>
+    <string name="nozzle_lifted_stay_paused">Stay Paused</string>
+    <string name="part_fan">Part Fan</string>
+    <string name="part_fan_tab">Part Fan</string>
+    <string name="part_fan_left">Part Fan - Left (T0)</string>
+    <string name="part_fan_right">Part Fan - Right (T1)</string>
+    <string name="part_fan_hold">Keep value, ignore fan commands of the job</string>
+    <string name="control_tool_left">T0 (Left)</string>
+    <string name="control_tool_right">T1 (Right)</string>
+    <string name="home_restart_title">Restart Machine</string>
+    <string name="home_restart_desc">Controller and touchscreen will restart. Unsaved settings are lost and the machine must be homed again.</string>
+    <string name="home_restart_hot">The nozzle is still hot. It is better to let it cool down first.</string>
+    <string name="home_restart_confirm">Restart</string>
+    <string name="home_restart_busy">The machine is busy and cannot be restarted now.</string>
+    <string name="preview_last_origin">Use Last Work Origin</string>
+    <string name="preview_last_origin_check">Check Origin</string>
+    <string name="preview_last_origin_laser_desc">Wear laser safety goggles. The head moves to this origin and the job starts there. Only use it with the same material thickness and position.</string>
+    <string name="preview_last_origin_cnc_desc">Wear safety goggles. The bit moves to this origin and the job starts there. Only use it with the same bit, material thickness and position.</string>
 </resources>

@@ -17,6 +17,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 
 import fabscreen.libraries.legacy.data.Constants;
+import fabscreen.libraries.legacy.data.MachineController;
 import fabscreen.libraries.legacy.data.ISlaveComputer;
 import fabscreen.libraries.legacy.data.print.MachinePrintJobState;
 import fabscreen.libraries.legacy.data.serial.fabpacket.FabPacketContent;
@@ -338,6 +339,29 @@ public class OctoPrintSystemController extends BaseRequestHandler {
 
             if (getModel().getMachineController().isRotaryModuleAvailable()) {
                 res.put("b", status.b);
+            }
+
+            if (getModel().getMachineController().getWorkType() == MachineController.WorkType.FDM) {
+                boolean isDual = headType == Constants.HEAD_3DP_DUAL_EXTRUDER;
+                int activeTool = 0;
+                if (isDual) {
+                    try {
+                        activeTool = getModel().getSlaveComputer().getActivatedExtruder()
+                                .timeout(500, java.util.concurrent.TimeUnit.MILLISECONDS)
+                                .blockingFirst();
+                    } catch (Exception e) {
+                        activeTool = -1;
+                    }
+                }
+                res.put("activeTool", activeTool);
+
+                JSONArray fans = new JSONArray();
+                for (int i = 0; i < (isDual ? 2 : 1); i++) {
+                    fans.put(new JSONObject()
+                            .put("percent", Math.round(getModel().getPrintController().getFanSpeed(i) * 100 / 255f))
+                            .put("hold", getModel().getPrintController().isFanHeld(i)));
+                }
+                res.put("fans", fans);
             }
 
             res.put("homed", getModel().getMachineController().isHomed());
