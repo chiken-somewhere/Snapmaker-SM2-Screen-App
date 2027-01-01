@@ -35,10 +35,9 @@ public class PrintDetailPanelWidgetPresenter {
     @BindView(R.id.tv_widget_left_nozzle_temp_value)
     TextView mTv3DPDualExtruderLeftNozzleTemp;
     @Nullable
-    @Nullable
     @BindView(R.id.tv_widget_other_head_temp_value)
     TextView mTvOtherHeadTemp;
-
+    @Nullable
     @BindView(R.id.tv_widget_right_nozzle_temp_value)
     TextView mTv3DPDualExtruderRightNozzleTemp;
 
