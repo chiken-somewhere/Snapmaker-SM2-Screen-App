@@ -1,5 +1,6 @@
 package fabscreen.libraries.legacy.server.http;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
 import android.util.Base64;
 
 import org.json.JSONArray;
@@ -527,6 +528,10 @@ public class SockJsWebSocketProxy {
                         .put("target", status.extruder1TargetTemperature)
                         .put("offset", 0));
                 offsets.put("tool1", 0);
+                SecondHeadJson.putTemperatures(tempEntry);
+                if (SecondHead.getInstance().isOnline()) {
+                    offsets.put("tool2", 0).put("tool3", 0);
+                }
             }
 
             JSONObject payload = new JSONObject()

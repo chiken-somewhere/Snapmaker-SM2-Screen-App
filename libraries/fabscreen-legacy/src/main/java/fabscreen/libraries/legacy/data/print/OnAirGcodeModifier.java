@@ -1,5 +1,6 @@
 package fabscreen.libraries.legacy.data.print;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
 import com.orhanobut.logger.Logger;
 
 import fabscreen.libraries.legacy.data.ISlaveComputer;
@@ -368,6 +369,13 @@ public class OnAirGcodeModifier {
         }
 
         if (lineArgCount == 0) return "";
+
+        // The initial temperatures of the print settings are for T0/T1.
+        if (SecondHead.getInstance().isOnline()) {
+            for (int i = 1; i < lineArgCount; i++) {
+                if (lineArgs[i].equals("T2") || lineArgs[i].equals("T3")) return line;
+            }
+        }
 
         switch (lineArgs[0]) {
             case "M104": {

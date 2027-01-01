@@ -1,5 +1,7 @@
 package fabscreen.libraries.legacy.server.http.handlers;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
+import fabscreen.libraries.legacy.server.http.SecondHeadJson;
 import com.yanzhenjie.andserver.annotation.GetMapping;
 import com.yanzhenjie.andserver.annotation.PathVariable;
 import com.yanzhenjie.andserver.annotation.PostMapping;
@@ -344,7 +346,10 @@ public class OctoPrintSystemController extends BaseRequestHandler {
             if (getModel().getMachineController().getWorkType() == MachineController.WorkType.FDM) {
                 boolean isDual = headType == Constants.HEAD_3DP_DUAL_EXTRUDER;
                 int activeTool = 0;
-                if (isDual) {
+                final SecondHead.State second = SecondHead.getInstance().getState();
+                if (second.isSupported) {
+                    activeTool = second.tool;
+                } else if (isDual) {
                     try {
                         activeTool = getModel().getSlaveComputer().getActivatedExtruder()
                                 .timeout(500, java.util.concurrent.TimeUnit.MILLISECONDS)
@@ -356,12 +361,13 @@ public class OctoPrintSystemController extends BaseRequestHandler {
                 res.put("activeTool", activeTool);
 
                 JSONArray fans = new JSONArray();
-                for (int i = 0; i < (isDual ? 2 : 1); i++) {
+                for (int i = 0; i < (second.isOnline ? 4 : isDual ? 2 : 1); i++) {
                     fans.put(new JSONObject()
                             .put("percent", Math.round(getModel().getPrintController().getFanSpeed(i) * 100 / 255f))
                             .put("hold", getModel().getPrintController().isFanHeld(i)));
                 }
                 res.put("fans", fans);
+                res.put("tools", SecondHeadJson.getTools());
             }
 
             res.put("homed", getModel().getMachineController().isHomed());

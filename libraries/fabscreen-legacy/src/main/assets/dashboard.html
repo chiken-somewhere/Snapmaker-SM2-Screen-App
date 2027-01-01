@@ -122,6 +122,16 @@
               <div class="ring" id="ringT1"><div class="ring-txt"><span class="ring-act" id="t1Act">--</span><span class="ring-tgt" id="t1Tgt">/ 0 &deg;C</span></div></div>
               <div class="gauge-ctrl"><input id="inT1" type="number" min="0" max="300" value="200"><button class="btn-pri btn-xs" onclick="setTool(1,+$('inT1').value)">Set</button><button class="btn-xs" onclick="setTool(1,0)">Off</button></div>
             </div>
+            <div class="gauge-card hide" id="rowT2">
+              <strong>Nozzle 2</strong>
+              <div class="ring" id="ringT2"><div class="ring-txt"><span class="ring-act" id="t2Act">--</span><span class="ring-tgt" id="t2Tgt">/ 0 &deg;C</span></div></div>
+              <div class="gauge-ctrl"><input id="inT2" type="number" min="0" max="285" value="200"><button class="btn-pri btn-xs" onclick="setTool(2,+$('inT2').value)">Set</button><button class="btn-xs" onclick="setTool(2,0)">Off</button></div>
+            </div>
+            <div class="gauge-card hide" id="rowT3">
+              <strong>Nozzle 3</strong>
+              <div class="ring" id="ringT3"><div class="ring-txt"><span class="ring-act" id="t3Act">--</span><span class="ring-tgt" id="t3Tgt">/ 0 &deg;C</span></div></div>
+              <div class="gauge-ctrl"><input id="inT3" type="number" min="0" max="285" value="200"><button class="btn-pri btn-xs" onclick="setTool(3,+$('inT3').value)">Set</button><button class="btn-xs" onclick="setTool(3,0)">Off</button></div>
+            </div>
             <div class="gauge-card">
               <strong>Heated Bed</strong>
               <div class="ring" id="ringBed"><div class="ring-txt"><span class="ring-act" id="bedAct">--</span><span class="ring-tgt" id="bedTgt">/ 0 &deg;C</span></div></div>
@@ -167,13 +177,49 @@
         <div class="card">
           <h3>Live Overrides</h3>
           <div class="override-grid">
-            <div class="row">
+            <div id="rowSpeedMode" class="row fdm-only hide">
+              <span id="lblAllTools">All nozzles</span>
+              <input id="chkAllTools" type="checkbox" checked onchange="showToolRows()">
+            </div>
+            <div id="rowSpeed" class="row">
               <span>Speed (M220)</span>
               <div><input id="inSpeed" type="number" min="10" max="300" value="100"> % <button class="btn-sm" onclick="gcode('M220 S'+$('inSpeed').value)">Set</button></div>
             </div>
-            <div class="row fdm-only">
+            <div id="rowSpeed0" class="row fdm-only hide">
+              <span id="lblSpeed0">Speed T0</span>
+              <div><input id="inSpeed0" type="number" min="10" max="300" value="100"> % <button class="btn-sm" onclick="setToolValue('Speed',0)">Set</button></div>
+            </div>
+            <div id="rowSpeed1" class="row fdm-only hide">
+              <span id="lblSpeed1">Speed T1</span>
+              <div><input id="inSpeed1" type="number" min="10" max="300" value="100"> % <button class="btn-sm" onclick="setToolValue('Speed',1)">Set</button></div>
+            </div>
+            <div id="rowSpeed2" class="row fdm-only hide">
+              <span id="lblSpeed2">Speed T2</span>
+              <div><input id="inSpeed2" type="number" min="10" max="300" value="100"> % <button class="btn-sm" onclick="setToolValue('Speed',2)">Set</button></div>
+            </div>
+            <div id="rowSpeed3" class="row fdm-only hide">
+              <span id="lblSpeed3">Speed T3</span>
+              <div><input id="inSpeed3" type="number" min="10" max="300" value="100"> % <button class="btn-sm" onclick="setToolValue('Speed',3)">Set</button></div>
+            </div>
+            <div id="rowFlow" class="row fdm-only">
               <span>Flow (M221)</span>
               <div><input id="inFlow" type="number" min="10" max="200" value="100"> % <button class="btn-sm" onclick="gcode('M221 S'+$('inFlow').value)">Set</button></div>
+            </div>
+            <div id="rowFlow0" class="row fdm-only hide">
+              <span id="lblFlow0">Flow T0</span>
+              <div><input id="inFlow0" type="number" min="50" max="150" value="100"> % <button class="btn-sm" onclick="setToolValue('Flow',0)">Set</button></div>
+            </div>
+            <div id="rowFlow1" class="row fdm-only hide">
+              <span id="lblFlow1">Flow T1</span>
+              <div><input id="inFlow1" type="number" min="50" max="150" value="100"> % <button class="btn-sm" onclick="setToolValue('Flow',1)">Set</button></div>
+            </div>
+            <div id="rowFlow2" class="row fdm-only hide">
+              <span id="lblFlow2">Flow T2</span>
+              <div><input id="inFlow2" type="number" min="50" max="150" value="100"> % <button class="btn-sm" onclick="setToolValue('Flow',2)">Set</button></div>
+            </div>
+            <div id="rowFlow3" class="row fdm-only hide">
+              <span id="lblFlow3">Flow T3</span>
+              <div><input id="inFlow3" type="number" min="50" max="150" value="100"> % <button class="btn-sm" onclick="setToolValue('Flow',3)">Set</button></div>
             </div>
             <div class="row fdm-only">
               <span id="lblFan0">Part Fan</span>
@@ -182,6 +228,14 @@
             <div id="rowFan1" class="row fdm-only hide">
               <span id="lblFan1">Part Fan T1</span>
               <div><input id="inFan1" type="number" min="0" max="100" value="0"> % <label class="fan-hold"><input id="chkFan1" type="checkbox" onchange="setFan(1)"> <span class="hold-txt">Hold</span></label> <button class="btn-sm" onclick="setFan(1)">Set</button></div>
+            </div>
+            <div id="rowFan2" class="row fdm-only hide">
+              <span id="lblFan2">Part Fan T2</span>
+              <div><input id="inFan2" type="number" min="0" max="100" value="0"> % <label class="fan-hold"><input id="chkFan2" type="checkbox" onchange="setFan(2)"> <span class="hold-txt">Hold</span></label> <button class="btn-sm" onclick="setFan(2)">Set</button></div>
+            </div>
+            <div id="rowFan3" class="row fdm-only hide">
+              <span id="lblFan3">Part Fan T3</span>
+              <div><input id="inFan3" type="number" min="0" max="100" value="0"> % <label class="fan-hold"><input id="chkFan3" type="checkbox" onchange="setFan(3)"> <span class="hold-txt">Hold</span></label> <button class="btn-sm" onclick="setFan(3)">Set</button></div>
             </div>
             <div class="row laser-only">
               <span>Laser Power</span>
@@ -216,6 +270,8 @@
                 <span id="extTool" class="hide">
                   <button id="btnTool0" class="motion btn-sm" onclick="selectTool(0)">T0</button>
                   <button id="btnTool1" class="motion btn-sm" onclick="selectTool(1)">T1</button>
+                  <button id="btnTool2" class="motion btn-sm hide" onclick="selectTool(2)">T2</button>
+                  <button id="btnTool3" class="motion btn-sm hide" onclick="selectTool(3)">T3</button>
                 </span>
                 <input id="extLen" class="motion" type="number" min="1" max="100" value="10"> mm
               </div>

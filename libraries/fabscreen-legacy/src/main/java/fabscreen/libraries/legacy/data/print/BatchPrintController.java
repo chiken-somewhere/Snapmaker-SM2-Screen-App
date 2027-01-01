@@ -1,5 +1,6 @@
 package fabscreen.libraries.legacy.data.print;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
 import fabscreen.libraries.legacy.data.Constants;
 import com.orhanobut.logger.Logger;
 
@@ -713,6 +714,11 @@ public class BatchPrintController implements IPrintController {
     @Override
     public void setOverrideFeedRate(float feedRate) {
         mGcodeModifier.setOverrideFeedRate(feedRate);
+        if (SecondHead.getInstance().getState().isSupported && feedRate >= 1
+                && MachinePrintJobState.isStatePrinting(mMachinePrintStateSubject.getValue().getValue())) {
+            // The request below only knows the speed of T0.
+            mSlaveComputer.sendGcode(SecondHead.getSpeedCommand(SecondHead.ALL_TOOLS, Math.round(feedRate))).take(1).subscribe(result -> { /**/ }, LogHelper::log);
+        }
         UpdateChange();
     }
 
@@ -847,6 +853,8 @@ public class BatchPrintController implements IPrintController {
 
     @Override
     public int getFanSpeed(int which) {
+        final SecondHead.State state = SecondHead.getInstance().getState();
+        if (state.isOnline && !mFanOverride.isHeld(which)) return state.fans[which];
         return mFanOverride.getCurrent(which);
     }
 
@@ -856,7 +864,13 @@ public class BatchPrintController implements IPrintController {
     }
 
     private void sendFan(int which, int speed) {
-        if (mFanOverride.isDual()) {
+        if (SecondHead.getInstance().isOnline()) {
+            // The fan request only knows the selected head.
+            mSlaveComputer.sendGcode(SecondHead.getFanCommand(which, speed))
+                    .take(1)
+                    .timeout(10, TimeUnit.SECONDS)
+                    .subscribe(result -> { /**/ }, LogHelper::log);
+        } else if (mFanOverride.isDual()) {
             mSlaveComputer.setToolheadFanSpeed(which, speed)
                     .take(1)
                     .timeout(3, TimeUnit.SECONDS)
@@ -870,9 +884,16 @@ public class BatchPrintController implements IPrintController {
         }
     }
 
+    /** A head in its dock has no fan running, the controller switches it off. */
+    private static boolean isFanInUse(int which) {
+        final SecondHead.State state = SecondHead.getInstance().getState();
+        return !state.isOnline || state.isSelected() == which >= SecondHead.FIRST_TOOL;
+    }
+
     private void prepareFans() {
         final boolean dual = mSlaveComputer.getMachineStatus().headStatus == Constants.HEAD_3DP_DUAL_EXTRUDER;
         mFanOverride.reset(dual);
+        mFanOverride.setSecondHead(SecondHead.getInstance().isOnline());
 
         // M107 at the end of the job was rewritten as well, so switch held fans off when the job is over.
         compositeDisposable.add(mMachinePrintStateSubject
@@ -892,6 +913,8 @@ public class BatchPrintController implements IPrintController {
         compositeDisposable.add(mSlaveComputer.getActivatedExtruder()
                 .take(1)
                 .timeout(3, TimeUnit.SECONDS)
+                // The controller only reports the side, left or right.
+                .map(side -> SecondHead.getInstance().isOnline() ? SecondHead.getInstance().getState().tool : side)
                 .subscribe(mFanOverride::setInitialTool, LogHelper::log));
 
         // Lines which are already buffered in the controller can still change a held fan, so repeat the held value.
@@ -900,7 +923,7 @@ public class BatchPrintController implements IPrintController {
                 .subscribe(tick -> {
                     for (int i = 0; i < FanOverride.FAN_COUNT; i++) {
                         int held = mFanOverride.getHeld(i);
-                        if (held >= 0) sendFan(i, held);
+                        if (held >= 0 && isFanInUse(i)) sendFan(i, held);
                     }
                 }, LogHelper::log));
     }

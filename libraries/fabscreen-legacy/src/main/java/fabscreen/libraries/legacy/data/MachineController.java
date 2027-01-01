@@ -42,6 +42,7 @@ public class MachineController {
     private VersionRequirementManager mVersionRequirementManager;
 
     private int mHeadType = Constants.HEAD_UNPLUGGED;
+    private final BehaviorSubject<MachinePrintJobState> mPrintJobStateSubject = BehaviorSubject.createDefault(MachinePrintJobState.PRINT_JOB_STATE_IDLE);
     private int mMachineModel = Constants.MACHINE_MODEL_UNKNOWN;
     private int mSizeX = 0;
     private int mSizeY = 0;
@@ -525,6 +526,11 @@ public class MachineController {
         disposables.add(printStateSubscription);
     }
 
+    /** State of the print job, also when the print controller is exchanged. */
+    public Observable<MachinePrintJobState> getPrintJobStateObservable() {
+        return mPrintJobStateSubject.hide();
+    }
+
     private void observePauseReason() {
         if (mPauseReasonSubscription != null) {
             disposables.remove(mPauseReasonSubscription);
@@ -532,6 +538,7 @@ public class MachineController {
         mPauseReasonSubscription = mPrintController.getPrintJobStateObservable()
                 .distinctUntilChanged()
                 .subscribe(state -> {
+                    mPrintJobStateSubject.onNext(state);
                     switch (state) {
                         case PRINT_JOB_STATE_PAUSING:
                             setPauseReason(m3DPFilamentSubject.getValue() ? PauseReason.FILAMENT : PauseReason.USER);

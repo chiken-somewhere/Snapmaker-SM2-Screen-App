@@ -1,5 +1,7 @@
 package fabscreen.libraries.legacy.server.http.handlers;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
+import fabscreen.libraries.legacy.server.http.SecondHeadJson;
 import static fabscreen.libraries.legacy.data.remote.SessionManager.NULL_SESSION;
 
 import android.content.Intent;
@@ -131,6 +133,7 @@ public class OctoPrintController extends BaseRequestHandler {
                         .put("actual", status.extruder1Temperature)
                         .put("target", status.extruder1TargetTemperature)
                         .put("offset", 0));
+                SecondHeadJson.putTemperatures(temps);
             }
             temps.put("bed", new JSONObject()
                     .put("actual", status.bedTemperature)
@@ -289,6 +292,13 @@ public class OctoPrintController extends BaseRequestHandler {
                 if (isPrinting) getModel().getRemoteController().overrideNozzleTemperature(1, t1);
                 else sendSingleGcodeSync("M104 T1 S" + t1);
             }
+            if (SecondHead.getInstance().isOnline()) {
+                for (int tool = SecondHead.FIRST_TOOL; tool < SecondHead.TOOLS; tool++) {
+                    if (!targets.has("tool" + tool)) continue;
+                    final int target = (int) Math.round(targets.optDouble("tool" + tool, 0));
+                    sendSingleGcodeSync(SecondHead.getTemperatureCommand(tool, Math.max(0, Math.min(target, SecondHead.MAX_TEMPERATURE))));
+                }
+            }
             response.setStatus(StatusCode.SC_NO_CONTENT);
         } else if ("extrude".equals(cmd)) {
             if (isPrinting) {
@@ -337,11 +347,16 @@ public class OctoPrintController extends BaseRequestHandler {
     private static int parseTool(String tool) {
         if ("tool0".equals(tool)) return 0;
         if ("tool1".equals(tool)) return 1;
+        if (SecondHead.getInstance().isOnline()) {
+            if ("tool2".equals(tool)) return 2;
+            if ("tool3".equals(tool)) return 3;
+        }
         return -1;
     }
 
     private int getActiveExtruder() {
         try {
+            if (SecondHead.getInstance().isOnline()) return readActiveTool();
             return getModel().getSlaveComputer().getActivatedExtruder()
                     .timeout(2, TimeUnit.SECONDS)
                     .blockingFirst();
@@ -351,8 +366,22 @@ public class OctoPrintController extends BaseRequestHandler {
         }
     }
 
+    /** The stock request only reports the side, left or right. */
+    private int readActiveTool() {
+        getModel().getSlaveComputer().getExtruderTemperatures()
+                .timeout(2, TimeUnit.SECONDS)
+                .blockingFirst();
+        return SecondHead.getInstance().getState().tool;
+    }
+
     private boolean selectExtruder(int which) {
         try {
+            if (SecondHead.getInstance().isOnline()) {
+                getModel().getSlaveComputer().sendGcode("T" + which)
+                        .timeout(60, TimeUnit.SECONDS)
+                        .blockingFirst();
+                return readActiveTool() == which;
+            }
             return getModel().getSlaveComputer().switchToExtruder(which)
                     .timeout(60, TimeUnit.SECONDS)
                     .blockingFirst();
@@ -374,7 +403,8 @@ public class OctoPrintController extends BaseRequestHandler {
         if (which < 0) which = active;
 
         FabPacketContent.MachineStatus status = getModel().getMachineController().getMachineStatus();
-        final int temperature = which == 0 ? status.headTemperature : status.extruder1Temperature;
+        final int temperature = which >= SecondHead.FIRST_TOOL ? SecondHead.getInstance().getState().temperatures[which]
+                : which == 0 ? status.headTemperature : status.extruder1Temperature;
         if (temperature < MIN_EXTRUDE_TEMPERATURE) {
             return "T" + which + " is too cold (" + temperature + " \u00B0C)";
         }
@@ -404,7 +434,7 @@ public class OctoPrintController extends BaseRequestHandler {
             response.setStatus(StatusCode.SC_CONFLICT);
             return;
         }
-        if (fan < 0 || fan > (isDualExtruder() ? 1 : 0) || percent < 0 || percent > 100) {
+        if (fan < 0 || fan > (SecondHead.getInstance().isOnline() ? 3 : isDualExtruder() ? 1 : 0) || percent < 0 || percent > 100) {
             response.setStatus(StatusCode.SC_BAD_REQUEST);
             return;
         }
@@ -507,6 +537,7 @@ public class OctoPrintController extends BaseRequestHandler {
                         .put("actual", status.extruder1Temperature)
                         .put("target", status.extruder1TargetTemperature)
                         .put("offset", 0));
+                SecondHeadJson.putTemperatures(temps);
             }
             response.setStatus(StatusCode.SC_OK);
             response.setBody(new JsonBody(temps));

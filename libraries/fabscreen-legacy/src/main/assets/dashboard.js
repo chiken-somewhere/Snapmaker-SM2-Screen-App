@@ -5,6 +5,8 @@ const workType = Number(window.SM_WORKTYPE || 0);
 let currentStep = 10, encLed = 0, encFan = 0, purOn = false, crosshairOn = false, weakBeamOn = false, safeLaserPower = null, isHighPowerLaser = false;
 let manualAuthOpen = false, wasUnauth = false;
 let polling = false, addonPolling = false;
+const TOOLS = [0, 1, 2, 3];
+let secondHead = false, toolValues = null;
 let dualExtruder = false, activeTool = 0, isPrinting = false;
 let cachedFiles = [], cmdHistory = [], cmdIdx = -1;
 const lastCache = {};
@@ -182,24 +184,28 @@ async function setBed(target) {
 }
 
 async function presetTemp(nozzle, bed) {
-  const tool = dualExtruder && activeTool === 1 ? 1 : 0;
+  const tool = dualExtruder && activeTool > 0 ? activeTool : 0;
   $('inT' + tool).value = nozzle;
   $('inBed').value = bed;
   await Promise.all([setTool(tool, nozzle), setBed(bed)]);
 }
 
 async function cooldown() {
-  const targets = dualExtruder ? { tool0: 0, tool1: 0 } : { tool0: 0 };
+  const targets = { tool0: 0 };
+  if (dualExtruder) targets.tool1 = 0;
+  if (secondHead) targets.tool2 = targets.tool3 = 0;
   await Promise.all([api('/api/printer/tool', 'POST', { command: 'target', targets }), setBed(0)]);
   poll();
 }
 
 function showActiveTool(tool) {
   activeTool = tool;
-  for (const i of [0, 1]) $('btnTool' + i).classList.toggle('btn-pri', i === tool);
+  for (const i of TOOLS) $('btnTool' + i).classList.toggle('btn-pri', i === tool);
 }
 
 async function selectTool(tool) {
+  // The controller only changes the coordinates, the head has to be there already.
+  if (secondHead && (tool > 1) !== (activeTool > 1) && !confirm(EXT.otherHead.replace('{0}', tool))) return;
   try {
     await api('/api/printer/tool', 'POST', { command: 'select', tool: 'tool' + tool });
     showActiveTool(tool);
@@ -229,18 +235,23 @@ async function setFan(i) {
 }
 
 const EXT_TEXTS = {
-  en: { user: 'Paused by user', filament: 'Paused: filament has run out', lift: 'Paused: nozzle was pushed up', door: 'Paused: enclosure door is open', controller: 'Paused by the controller', fan: 'Part Fan', hold: 'Hold', cooldown: 'Cooldown', unknownTool: 'Active tool is unknown', cold: 'T{0} is too cold ({1} °C)', switchFailed: 'Switching the tool failed' },
-  de: { user: 'Pausiert durch Benutzer', filament: 'Pausiert: Filament ist leer', lift: 'Pausiert: Düse wurde hochgedrückt', door: 'Pausiert: Gehäusetür ist offen', controller: 'Pausiert durch den Controller', fan: 'Bauteillüfter', hold: 'Dauerhaft', cooldown: 'Abkühlen', unknownTool: 'Aktives Werkzeug ist unbekannt', cold: 'T{0} ist zu kalt ({1} °C)', switchFailed: 'Umschalten der Düse fehlgeschlagen' },
-  fr: { user: 'En pause par l’utilisateur', filament: 'En pause : plus de filament', lift: 'En pause : la buse a été soulevée', door: 'En pause : la porte du caisson est ouverte', controller: 'En pause par le contrôleur', fan: 'Ventilateur', hold: 'Maintenir', cooldown: 'Refroidir', unknownTool: 'Outil actif inconnu', cold: 'T{0} est trop froid ({1} °C)', switchFailed: 'Échec du changement de buse' },
-  es: { user: 'Pausado por el usuario', filament: 'Pausado: filamento agotado', lift: 'Pausado: la boquilla fue empujada hacia arriba', door: 'Pausado: la puerta de la carcasa está abierta', controller: 'Pausado por el controlador', fan: 'Ventilador', hold: 'Mantener', cooldown: 'Enfriar', unknownTool: 'Se desconoce la herramienta activa', cold: 'T{0} está demasiado frío ({1} °C)', switchFailed: 'No se pudo cambiar de boquilla' },
-  pl: { user: 'Wstrzymano przez użytkownika', filament: 'Wstrzymano: brak filamentu', lift: 'Wstrzymano: dysza została uniesiona', door: 'Wstrzymano: drzwi obudowy są otwarte', controller: 'Wstrzymano przez kontroler', fan: 'Wentylator', hold: 'Utrzymaj', cooldown: 'Schłodź', unknownTool: 'Aktywne narzędzie jest nieznane', cold: 'T{0} jest za zimne ({1} °C)', switchFailed: 'Nie udało się przełączyć dyszy' },
-  ja: { user: 'ユーザーが一時停止しました', filament: '一時停止：フィラメント切れ', lift: '一時停止：ノズルが押し上げられました', door: '一時停止：エンクロージャーのドアが開いています', controller: 'コントローラーが一時停止しました', fan: 'パーツファン', hold: '固定', cooldown: '冷却', unknownTool: '使用中のツールが不明です', cold: 'T{0} の温度が低すぎます（{1} °C）', switchFailed: 'ノズルの切り替えに失敗しました' },
-  zh: { user: '用户已暂停', filament: '已暂停：耗材用尽', lift: '已暂停：喷嘴被顶起', door: '已暂停：外罩门已打开', controller: '控制器已暂停', fan: '部件风扇', hold: '保持', cooldown: '冷却', unknownTool: '当前工具未知', cold: 'T{0} 温度过低（{1} °C）', switchFailed: '切换喷嘴失败' }
+  en: { user: 'Paused by user', filament: 'Paused: filament has run out', lift: 'Paused: nozzle was pushed up', door: 'Paused: enclosure door is open', controller: 'Paused by the controller', fan: 'Part Fan', hold: 'Hold', cooldown: 'Cooldown', unknownTool: 'Active tool is unknown', cold: 'T{0} is too cold ({1} °C)', switchFailed: 'Switching the tool failed', allTools: 'All nozzles', speed: 'Speed', flow: 'Flow', otherHead: 'T{0} belongs to the other head. Is this head mounted on the carriage?' },
+  de: { user: 'Pausiert durch Benutzer', filament: 'Pausiert: Filament ist leer', lift: 'Pausiert: Düse wurde hochgedrückt', door: 'Pausiert: Gehäusetür ist offen', controller: 'Pausiert durch den Controller', fan: 'Bauteillüfter', hold: 'Dauerhaft', cooldown: 'Abkühlen', unknownTool: 'Aktives Werkzeug ist unbekannt', cold: 'T{0} ist zu kalt ({1} °C)', switchFailed: 'Umschalten der Düse fehlgeschlagen', allTools: 'Alle Düsen', speed: 'Geschwindigkeit', flow: 'Flussrate', otherHead: 'T{0} gehört zum anderen Kopf. Sitzt dieser Kopf auf dem Schlitten?' },
+  fr: { user: 'En pause par l’utilisateur', filament: 'En pause : plus de filament', lift: 'En pause : la buse a été soulevée', door: 'En pause : la porte du caisson est ouverte', controller: 'En pause par le contrôleur', fan: 'Ventilateur', hold: 'Maintenir', cooldown: 'Refroidir', unknownTool: 'Outil actif inconnu', cold: 'T{0} est trop froid ({1} °C)', switchFailed: 'Échec du changement de buse', allTools: 'Toutes les buses', speed: 'Vitesse', flow: 'Débit', otherHead: 'T{0} appartient à l’autre tête. Cette tête est-elle montée sur le chariot ?' },
+  es: { user: 'Pausado por el usuario', filament: 'Pausado: filamento agotado', lift: 'Pausado: la boquilla fue empujada hacia arriba', door: 'Pausado: la puerta de la carcasa está abierta', controller: 'Pausado por el controlador', fan: 'Ventilador', hold: 'Mantener', cooldown: 'Enfriar', unknownTool: 'Se desconoce la herramienta activa', cold: 'T{0} está demasiado frío ({1} °C)', switchFailed: 'No se pudo cambiar de boquilla', allTools: 'Todas las boquillas', speed: 'Velocidad', flow: 'Flujo', otherHead: 'T{0} pertenece al otro cabezal. ¿Está montado en el carro?' },
+  pl: { user: 'Wstrzymano przez użytkownika', filament: 'Wstrzymano: brak filamentu', lift: 'Wstrzymano: dysza została uniesiona', door: 'Wstrzymano: drzwi obudowy są otwarte', controller: 'Wstrzymano przez kontroler', fan: 'Wentylator', hold: 'Utrzymaj', cooldown: 'Schłodź', unknownTool: 'Aktywne narzędzie jest nieznane', cold: 'T{0} jest za zimne ({1} °C)', switchFailed: 'Nie udało się przełączyć dyszy', allTools: 'Wszystkie dysze', speed: 'Prędkość', flow: 'Przepływ', otherHead: 'T{0} należy do drugiej głowicy. Czy ta głowica jest na wózku?' },
+  ja: { user: 'ユーザーが一時停止しました', filament: '一時停止：フィラメント切れ', lift: '一時停止：ノズルが押し上げられました', door: '一時停止：エンクロージャーのドアが開いています', controller: 'コントローラーが一時停止しました', fan: 'パーツファン', hold: '固定', cooldown: '冷却', unknownTool: '使用中のツールが不明です', cold: 'T{0} の温度が低すぎます（{1} °C）', switchFailed: 'ノズルの切り替えに失敗しました', allTools: 'すべてのノズル', speed: '速度', flow: 'フロー', otherHead: 'T{0} はもう一方のヘッドのツールです。このヘッドはキャリッジに装着されていますか？' },
+  zh: { user: '用户已暂停', filament: '已暂停：耗材用尽', lift: '已暂停：喷嘴被顶起', door: '已暂停：外罩门已打开', controller: '控制器已暂停', fan: '部件风扇', hold: '保持', cooldown: '冷却', unknownTool: '当前工具未知', cold: 'T{0} 温度过低（{1} °C）', switchFailed: '切换喷嘴失败', allTools: '所有喷嘴', speed: '速度', flow: '流量', otherHead: 'T{0} 属于另一个工具头。该工具头是否已安装在滑架上？' }
 };
 const PAUSE_REASONS = ['user', 'filament', 'lift', 'door', 'controller'];
 const EXT = EXT_TEXTS[(navigator.language || 'en').slice(0, 2).toLowerCase()] || EXT_TEXTS.en;
 setTxt('lblFan0', EXT.fan);
-setTxt('lblFan1', EXT.fan + ' T1');
+for (const i of [1, 2, 3]) setTxt('lblFan' + i, EXT.fan + ' T' + i);
+for (const i of TOOLS) {
+  setTxt('lblSpeed' + i, EXT.speed + ' T' + i);
+  setTxt('lblFlow' + i, EXT.flow + ' T' + i);
+}
+setTxt('lblAllTools', EXT.allTools);
 for (const el of document.querySelectorAll('.hold-txt')) el.textContent = EXT.hold;
 setTxt('btnCooldown', EXT.cooldown);
 
@@ -260,9 +271,55 @@ function showPauseReason(reason, errorBits) {
   setTxt('pauseBox', text);
 }
 
+// T2/T3 disappear again if the second head is not connected.
+function showSecondHead(online) {
+  if (secondHead === online) return;
+  secondHead = online;
+  for (const i of [2, 3]) {
+    for (const id of ['rowT', 'rowFan', 'btnTool']) $(id + i).classList.toggle('hide', !online);
+  }
+  showToolRows();
+}
+
+// Speed and flow of each nozzle, only if the controller firmware knows them.
+function showToolValues(tools) {
+  const first = !toolValues && tools;
+  toolValues = tools || null;
+  if (first) $('chkAllTools').checked = tools.every(t => t.speed === tools[0].speed);
+  showToolRows();
+  if (!tools) return;
+  const show = (id, value) => {
+    // Do not overwrite a value the user is just typing.
+    if (document.activeElement === $(id) || lastCache[id] === value) return;
+    lastCache[id] = value;
+    $(id).value = value;
+  };
+  tools.forEach((t, i) => { show('inSpeed' + i, t.speed); show('inFlow' + i, t.flow); });
+  if ($('chkAllTools').checked && tools[activeTool]) show('inSpeed', tools[activeTool].speed);
+}
+
+function showToolRows() {
+  const count = toolValues ? toolValues.length : 0;
+  const all = !count || $('chkAllTools').checked;
+  $('rowSpeedMode').classList.toggle('hide', !count);
+  $('rowSpeed').classList.toggle('hide', !all);
+  $('rowFlow').classList.toggle('hide', count > 0);
+  for (const i of TOOLS) {
+    $('rowSpeed' + i).classList.toggle('hide', all || i >= count);
+    $('rowFlow' + i).classList.toggle('hide', i >= count);
+  }
+}
+
+async function setToolValue(kind, tool) {
+  const el = $('in' + kind + tool);
+  const value = Math.max(+el.min, Math.min(+el.max, Math.round(+el.value || 100)));
+  el.value = value;
+  await gcode((kind === 'Speed' ? 'M220' : 'M221') + ' T' + tool + ' S' + value);
+}
+
 function showFans(fans) {
   fans.forEach((f, i) => {
-    if (i === 1) $('rowFan1').classList.remove('hide');
+    if (i > 0) $('rowFan' + i).classList.remove('hide');
     // Do not overwrite a value the user is just typing.
     if (!isPrinting || document.activeElement === $('inFan' + i)) return;
     if (lastCache['fan' + i] !== f.percent) {
@@ -463,6 +520,7 @@ async function pollAddons() {
       $('btnPur').className = purOn ? 'btn-pri btn-sm' : 'btn-sm';
     }
     if (a.activeTool != null) showActiveTool(a.activeTool);
+    showToolValues(a.tools);
     if (a.fans) showFans(a.fans);
     if (a.isLaser) {
       $('btnCrosshair').classList.toggle('hide', !a.hasCrosshair);
@@ -508,7 +566,7 @@ async function poll() {
     setTxt('stText', st);
     showPauseReason(p.pauseReason, p.errorBits);
     isPrinting = f.printing || f.paused;
-    for (const i of [0, 1]) $('chkFan' + i).disabled = !isPrinting;
+    for (const i of TOOLS) $('chkFan' + i).disabled = !isPrinting;
 
     $('btnPause').disabled = !f.printing;
     $('btnResume').disabled = !f.paused;
@@ -524,6 +582,11 @@ async function poll() {
         setTxt('lblFan0', EXT.fan + ' T0');
         $('extTool').classList.remove('hide');
         setGauge('ringT1', 't1Act', 't1Tgt', t.tool1.actual, t.tool1.target, 300);
+      }
+      showSecondHead(!!t.tool2);
+      for (const i of [2, 3]) {
+        const tool = t['tool' + i];
+        if (tool) setGauge('ringT' + i, 't' + i + 'Act', 't' + i + 'Tgt', tool.actual, tool.target, 300);
       }
       setGauge('ringBed', 'bedAct', 'bedTgt', t.bed.actual, t.bed.target, 110);
     }

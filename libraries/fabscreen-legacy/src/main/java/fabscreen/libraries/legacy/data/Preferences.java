@@ -78,6 +78,7 @@ public class Preferences {
     private static final String ADD_ON_AIR_PURIFIER_LASER_AUTO_ON_FLAG = "AIR_PURIFIER_LASER_AUTO_ON_FLAG";
     private static final String ADD_ON_AIR_PURIFIER_CNC_AUTO_ON_FLAG = "AIR_PURIFIER_CNC_AUTO_ON_FLAG";
     private static final String ADD_ON_AIR_PURIFIER_AUTO_OFF_FLAG = "AIR_PURIFIER_AUTO_OFF_FLAG";
+    private static final String ADVANCED_TOUCHSCREEN = "ADVANCED_TOUCHSCREEN";
     private static final String ADD_ON_ENCLOSURE_AUTO_LIGHTING_ON_FLAG = "ENCLOSURE_AUTO_LIGHTING_ON_FLAG";
 
     // Settings
@@ -618,6 +619,15 @@ public class Preferences {
     }
 
     // -- Settings
+    /** Shows the additional pages: graph and log while printing, terminal, M503 settings and T2/T3. */
+    public boolean isAdvancedTouchscreen() {
+        return getPref(ADVANCED_TOUCHSCREEN, true);
+    }
+
+    public void setAdvancedTouchscreen(boolean flag) {
+        setPref(ADVANCED_TOUCHSCREEN, flag);
+    }
+
     public boolean getFirebaseAnalyticsFlag() {
         return getPref(SETTINGS_FIREBASE_ANALYTICS_FLAG, true);
     }

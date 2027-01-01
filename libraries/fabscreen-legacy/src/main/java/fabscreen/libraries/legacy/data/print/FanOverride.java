@@ -10,16 +10,18 @@ import java.util.Locale;
  * The number of lines never changes, the controller checks line numbers of each batch.
  */
 public class FanOverride {
-    public static final int FAN_COUNT = 2;
+    public static final int FAN_COUNT = 4;
     private static final int UNKNOWN = -1;
 
     private boolean mDual = false;
+    /** With T2/T3, see processSecondHead(). */
+    private boolean mHasSecondHead = false;
     private int mTool = UNKNOWN;
     /** Last value requested by the job. */
-    private final int[] mRequested = {UNKNOWN, UNKNOWN};
+    private final int[] mRequested = {UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN};
     /** Last value sent to the fan as far as we know. */
-    private final int[] mCurrent = {UNKNOWN, UNKNOWN};
-    private final int[] mHeld = {UNKNOWN, UNKNOWN};
+    private final int[] mCurrent = {UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN};
+    private final int[] mHeld = {UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN};
 
     public synchronized void reset(boolean dual) {
         mDual = dual;
@@ -29,6 +31,10 @@ public class FanOverride {
             mCurrent[i] = UNKNOWN;
             mHeld[i] = UNKNOWN;
         }
+    }
+
+    public synchronized void setSecondHead(boolean hasSecondHead) {
+        mHasSecondHead = hasSecondHead;
     }
 
     public synchronized boolean isDual() {
@@ -99,12 +105,19 @@ public class FanOverride {
             return line;
         }
 
+        if (mHasSecondHead && (isCommand(code, "T2") || isCommand(code, "T3"))) {
+            mTool = code.charAt(1) - '0';
+            return line;
+        }
+
         final boolean on = isCommand(code, "M106");
         if (!on && !isCommand(code, "M107")) return line;
 
         final String args = code.substring(4);
         final int speed = on ? clamp(parse(args, 'S', 255)) : 0;
         final int p = parse(args, 'P', UNKNOWN);
+
+        if (mHasSecondHead) return processSecondHead(line, args, speed, p);
 
         int fan;
         if (!mDual) {
@@ -123,6 +136,37 @@ public class FanOverride {
         }
         mCurrent[fan] = speed;
         return line;
+    }
+
+    /**
+     * The firmware with a second head: P is one fan (0 to 3), T both fans of the head with this tool,
+     * otherwise both fans of the selected head.
+     */
+    private String processSecondHead(String line, String args, int speed, int p) {
+        final int tool = parse(args, 'T', UNKNOWN);
+        int first;
+        int last;
+        if (tool < 0 && p >= 0) {
+            first = last = Math.min(p, FAN_COUNT - 1);
+        } else {
+            first = (tool >= 0 ? tool == 2 || tool == 3 : mTool >= 2) ? 2 : 0;
+            last = first + 1;
+        }
+
+        int held = UNKNOWN;
+        int free = UNKNOWN;
+        for (int fan = first; fan <= last; fan++) {
+            mRequested[fan] = speed;
+            if (mHeld[fan] != UNKNOWN) {
+                held = fan;
+            } else {
+                free = fan;
+                mCurrent[fan] = speed;
+            }
+        }
+        if (held == UNKNOWN) return line;
+        // The number of lines must not change: only address the fan that is not held.
+        return free != UNKNOWN ? "M106 P" + free + " S" + speed : "M106 P" + held + " S" + mHeld[held];
     }
 
     private static boolean isCommand(String code, String command) {

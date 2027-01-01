@@ -1,5 +1,6 @@
 package fabscreen.libraries.legacy.data.serial;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.IBinder;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
+import fabscreen.libraries.legacy.data.machine.MachineLog;
 import fabscreen.libraries.legacy.data.Constants;
 import fabscreen.libraries.legacy.data.ISlaveComputer;
 import fabscreen.libraries.legacy.data.serial.fabpacket.FabPacket;
@@ -281,6 +283,7 @@ public class SerialController implements ISlaveComputer {
 
     @Override
     public Observable<FabPacketContent.GcodeResponse> sendGcode(String gcode) {
+        MachineLog.getInstance().add(MachineLog.Type.COMMAND, gcode);
         return request(FabPacketBuilder.gcodeRequest(gcode, 0))
                 .map(o -> (FabPacketContent.GcodeResponse) o);
     }
@@ -304,9 +307,15 @@ public class SerialController implements ISlaveComputer {
             sb.append(String.format("%02X ", b));
         }
         Logger.d("G-code Request Hex: %s", sb.toString());
+        MachineLog.getInstance().add(MachineLog.Type.COMMAND, gcode);
         return request(FabPacketBuilder.gcodeRequest(gcode, 0))
                 .flatMap(o1 -> watch(FabPacketBuilder.extendGcodeRequest())
-                        .map(o2 -> (FabPacketContent.GcodeResponse) o2));
+                        .map(o2 -> (FabPacketContent.GcodeResponse) o2))
+                .doOnNext(response -> {
+                    if (response.getContent() != null) {
+                        MachineLog.getInstance().add(MachineLog.Type.REPLY, response.getContent());
+                    }
+                });
     }
 
 
@@ -1210,6 +1219,7 @@ public class SerialController implements ISlaveComputer {
                         sendResponse(packet, Arrays.asList(content[1] == 0, content[2] == 0));
                         break;
                     case 0x15:
+                        SecondHead.getInstance().onPacket(packet.getContent());
                         sendResponse(packet, ExtruderTemperature.parse(packet.getContent()));
                         break;
                 }
