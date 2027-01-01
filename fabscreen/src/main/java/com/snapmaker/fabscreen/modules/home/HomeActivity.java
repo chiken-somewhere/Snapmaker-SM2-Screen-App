@@ -2,7 +2,6 @@ package com.snapmaker.fabscreen.modules.home;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.MotionEvent;
 
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -23,8 +22,6 @@ public class HomeActivity extends BaseActivity {
     @BindView(R.id.view_pager)
     ViewPager mViewPager;
 
-    private final StatusBarGesture mStatusBarGesture = new StatusBarGesture(this);
-
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,21 +38,6 @@ public class HomeActivity extends BaseActivity {
         if (intent.getBooleanExtra(Constants.KEY_IS_FORCE_BACK_HOME, false)) {
             gotoPage(0);
         }
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        mStatusBarGesture.removeWayBack();
-    }
-
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent event) {
-        if (mStatusBarGesture.onTouchEvent(event)) {
-            // Release a button that was touched at the start of the swipe without clicking it.
-            event.setAction(MotionEvent.ACTION_CANCEL);
-        }
-        return super.dispatchTouchEvent(event);
     }
 
     private void initView() {

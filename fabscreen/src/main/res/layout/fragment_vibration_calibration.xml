@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/default_theme_background"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical">
+
+    <include layout="@layout/widget_top_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/margin_layout_16"
+            android:paddingEnd="@dimen/margin_layout_16">
+
+            <TextView
+                android:id="@+id/tv_vibration_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_layout_10"
+                android:textColor="@color/default_theme_title"
+                android:textSize="@dimen/font_size_h5" />
+
+            <LinearLayout
+                android:id="@+id/view_vibration_heights"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/margin_layout_5"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/vibration_height_x"
+                        android:textColor="@color/default_theme_desc1"
+                        android:textSize="@dimen/font_size_h6" />
+
+                    <TextView
+                        android:id="@+id/tv_vibration_height_x"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/height_edit_text_45"
+                        android:background="@drawable/all_edit_text"
+                        android:gravity="center"
+                        android:textColor="@color/default_theme_title"
+                        android:textSize="@dimen/font_size_h4" />
+
+                    <TextView
+                        android:id="@+id/tv_vibration_frequency_x"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="@color/default_theme_secondary"
+                        android:textSize="@dimen/font_size_h5" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/margin_layout_5"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/vibration_height_y"
+                        android:textColor="@color/default_theme_desc1"
+                        android:textSize="@dimen/font_size_h6" />
+
+                    <TextView
+                        android:id="@+id/tv_vibration_height_y"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/height_edit_text_45"
+                        android:background="@drawable/all_edit_text"
+                        android:gravity="center"
+                        android:textColor="@color/default_theme_title"
+                        android:textSize="@dimen/font_size_h4" />
+
+                    <TextView
+                        android:id="@+id/tv_vibration_frequency_y"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="@color/default_theme_secondary"
+                        android:textSize="@dimen/font_size_h5" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/iv_vibration_walls"
+                android:layout_width="match_parent"
+                android:layout_height="190dp"
+                android:layout_marginTop="@dimen/margin_layout_10"
+                android:contentDescription="@string/vibration_title"
+                android:scaleType="fitCenter"
+                android:src="@drawable/pic_vibration_walls" />
+
+            <ImageView
+                android:id="@+id/iv_vibration_example"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:layout_marginTop="@dimen/margin_layout_10"
+                android:contentDescription="@string/vibration_title"
+                android:scaleType="fitCenter"
+                android:src="@drawable/pic_vibration_example" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/tv_vibration_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingStart="@dimen/margin_layout_16"
+        android:paddingEnd="@dimen/margin_layout_16"
+        android:textColor="@color/default_theme_desc1"
+        android:textSize="@dimen/font_size_h6" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margin_layout_5"
+        android:paddingEnd="@dimen/margin_layout_5">
+
+        <Button
+            android:id="@+id/btn_vibration_cancel"
+            style="@style/AppTheme.Button.DefaultButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_margin="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/all_cancel"
+            android:textSize="@dimen/font_size_h6" />
+
+        <Button
+            android:id="@+id/btn_vibration_next"
+            style="@style/AppTheme.Button.BlueButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_margin="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/vibration_start"
+            android:textSize="@dimen/font_size_h6" />
+
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/default_theme_background"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical">
+
+    <include layout="@layout/widget_top_bar" />
+
+    <ListView
+        android:id="@+id/lv_machine_parameters"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@null" />
+
+    <TextView
+        android:id="@+id/tv_machine_parameters_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:minLines="2"
+        android:paddingStart="@dimen/margin_layout_10"
+        android:paddingEnd="@dimen/margin_layout_10"
+        android:textColor="@color/default_theme_desc1"
+        android:textSize="@dimen/font_size_h6" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margin_layout_5"
+        android:paddingEnd="@dimen/margin_layout_5">
+
+        <Button
+            android:id="@+id/btn_machine_parameters_backup"
+            style="@style/AppTheme.Button.DefaultButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_margin="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/machine_backup"
+            android:textSize="@dimen/font_size_h6" />
+
+        <Button
+            android:id="@+id/btn_machine_parameters_restore"
+            style="@style/AppTheme.Button.DefaultButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_margin="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/machine_restore"
+            android:textSize="@dimen/font_size_h6" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margin_layout_5"
+        android:paddingEnd="@dimen/margin_layout_5">
+
+        <Button
+            android:id="@+id/btn_machine_parameters_discard"
+            style="@style/AppTheme.Button.DefaultButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_margin="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/machine_discard"
+            android:textSize="@dimen/font_size_h6" />
+
+        <Button
+            android:id="@+id/btn_machine_parameters_save"
+            style="@style/AppTheme.Button.BlueButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_margin="@dimen/margin_layout_5"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="@string/all_save"
+            android:textSize="@dimen/font_size_h6" />
+
+    </LinearLayout>
+
+</LinearLayout>

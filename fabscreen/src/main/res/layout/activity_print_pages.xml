@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fabscreen.libraries.legacy.view.AreaScrollDrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dl_print_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.viewpager.widget.ViewPager
+            android:id="@+id/vp_print_pages"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <FrameLayout
+                android:id="@+id/print_log_container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <FrameLayout
+                android:id="@+id/print_temperature_container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <FrameLayout
+                android:id="@+id/print_master_container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </androidx.viewpager.widget.ViewPager>
+
+        <LinearLayout
+            android:id="@+id/view_print_page_dots"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal" />
+
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/print_drawer_container"
+        android:layout_width="360dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end" />
+
+</fabscreen.libraries.legacy.view.AreaScrollDrawerLayout>

@@ -64,6 +64,9 @@ public class SettingsHomeFragment extends BaseFragment {
     private static final int ITEM_ADVANCED_LASER_GUIDE = 304;
     private static final int ITEM_ADVANCED_CNC_GUIDE = 305;
     private static final int ITEM_EXPORT_LOG = 306;
+    private static final int ITEM_MACHINE_PARAMETERS = 321;
+    private static final int ITEM_TERMINAL = 322;
+    private static final int ITEM_ADVANCED_TOUCHSCREEN = 323;
     private static final int ITEM_ADVANCE_ROTARY_LASER_GUIDE = 307;
     private static final int ITEM_ADVANCE_ROTARY_CNC_GUIDE = 308;
     private static final int ITEM_ADVANCE_AIR_PURIFIER = 309;
@@ -182,6 +185,8 @@ public class SettingsHomeFragment extends BaseFragment {
 
 
         // other advance settings
+        mItems.add(new SettingsItem(ITEM_ADVANCED_TOUCHSCREEN, R.string.advanced_touchscreen, 0));
+        updateAdvancedItems();
         mItems.add(new SettingsItem(ITEM_EXPORT_LOG, R.string.settings_export_log, 0));
 
         mAdapter = new ItemListAdapter(getContext());
@@ -189,6 +194,22 @@ public class SettingsHomeFragment extends BaseFragment {
 
         mListView.setAdapter(mAdapter);
         mAdapter.notifyDataSetChanged();
+    }
+
+    /** The items below "Advanced Touchscreen", only if it is switched on. */
+    private void updateAdvancedItems() {
+        for (int i = mItems.size() - 1; i >= 0; i--) {
+            final int code = mItems.get(i).getItemCode();
+            if (code == ITEM_MACHINE_PARAMETERS || code == ITEM_TERMINAL) mItems.remove(i);
+        }
+        if (!getModel().getPreferences().isAdvancedTouchscreen()) return;
+        for (int i = 0; i < mItems.size(); i++) {
+            if (mItems.get(i).getItemCode() == ITEM_ADVANCED_TOUCHSCREEN) {
+                mItems.add(i + 1, new SettingsItem(ITEM_MACHINE_PARAMETERS, R.string.machine_title, 0));
+                mItems.add(i + 2, new SettingsItem(ITEM_TERMINAL, R.string.terminal_title, 0));
+                return;
+            }
+        }
     }
 
     private void addGeneralSectionItems() {
@@ -625,6 +646,36 @@ public class SettingsHomeFragment extends BaseFragment {
                             ivIcon.setImageResource(R.drawable.ic_settings_quickswap_20x20);
                             button.setOnClickListener(v -> {
                                 Router.getInstance().routeToQuickSwapParkingPosition().start(requireActivity());
+                            });
+                            break;
+                        }
+                        case ITEM_ADVANCED_TOUCHSCREEN: {
+                            ivIcon.setImageResource(R.drawable.ic_settings_item_20x20);
+                            tvDesc.setText(getModel().getPreferences().isAdvancedTouchscreen() ? R.string.all_on : R.string.all_off);
+                            button.setOnClickListener(v -> {
+                                getModel().getPreferences().setAdvancedTouchscreen(!getModel().getPreferences().isAdvancedTouchscreen());
+                                updateAdvancedItems();
+                                notifyDataSetChanged();
+                            });
+                            break;
+                        }
+                        case ITEM_MACHINE_PARAMETERS: {
+                            ivIcon.setImageResource(R.drawable.ic_settings_item_20x20);
+                            button.setOnClickListener(v -> {
+                                SettingsActivity activity = (SettingsActivity) getContext();
+                                if (activity != null) {
+                                    activity.gotoMachineParameters();
+                                }
+                            });
+                            break;
+                        }
+                        case ITEM_TERMINAL: {
+                            ivIcon.setImageResource(R.drawable.ic_settings_item_20x20);
+                            button.setOnClickListener(v -> {
+                                SettingsActivity activity = (SettingsActivity) getContext();
+                                if (activity != null) {
+                                    activity.gotoTerminal();
+                                }
                             });
                             break;
                         }

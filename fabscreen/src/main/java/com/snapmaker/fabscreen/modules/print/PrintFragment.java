@@ -1,5 +1,9 @@
 package com.snapmaker.fabscreen.modules.print;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
+import android.content.Context;
+import com.snapmaker.fabscreen.modules.vibration.VibrationCalibration;
+import com.snapmaker.fabscreen.router.Router;
 import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -258,7 +262,9 @@ public class PrintFragment extends BaseFragment {
                             break;
                         }
                         case Constants.HEAD_3DP_DUAL_EXTRUDER: {
-                            if (getModel().getPrintController().getOverrideNozzleTemperatureDirty()) {
+                            if (SecondHead.getInstance().isVisible(getModel())) {
+                                mDetailPanelWidgetPresenter.setSecondHeadTemps(SecondHead.getInstance().getState());
+                            } else if (getModel().getPrintController().getOverrideNozzleTemperatureDirty()) {
                                 float target = getModel().getPrintController().getOverrideNozzleTemperature();
                                 mDetailPanelWidgetPresenter.setLeftNozzleTemp(status.headTemperature, target);
                                 mDetailPanelWidgetPresenter.setRightNozzleTemp(status.headTemperature, target);
@@ -958,7 +964,12 @@ public class PrintFragment extends BaseFragment {
 
     @OnClick(R.id.btn_print_complete)
     void onClickComplete() {
+        final Context context = requireContext();
+        final boolean isMeasuringPending = new VibrationCalibration(context, getModel()).isMeasuringPending();
         backToHome(HomeActivity.class);
+        if (isMeasuringPending) {
+            Router.getInstance().routeToVibrationCalibration().start(context);
+        }
     }
 
     @OnClick(R.id.btn_print_print_again)

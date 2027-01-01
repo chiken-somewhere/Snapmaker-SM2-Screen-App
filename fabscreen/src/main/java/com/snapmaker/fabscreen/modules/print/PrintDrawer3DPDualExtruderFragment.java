@@ -1,5 +1,8 @@
 package com.snapmaker.fabscreen.modules.print;
 
+import com.snapmaker.fabscreen.modules.common.ToolPercentWidgetPresenter;
+import fabscreen.libraries.legacy.data.machine.SecondHead;
+import com.snapmaker.fabscreen.modules.common.SecondHeadWidgetPresenter;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -42,6 +45,12 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
 
     @BindView(R.id.widget_dual_extruder_load_filament)
     View mViewPageDualExtruder;
+    @BindView(R.id.widget_tool_speed)
+    View mViewPageToolSpeed;
+    @BindView(R.id.widget_tool_flow)
+    View mViewPageToolFlow;
+    @BindView(R.id.widget_second_head)
+    View mViewPageSecondHead;
     @BindView(R.id.view_print_drawer_3dp_page_heated_bed)
     View mViewPageHeatedBed;
     @BindView(R.id.view_print_settings_3dp_page_left_z_offset)
@@ -61,6 +70,9 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
     @BindView(R.id.hsv_bottom_bar)
     HorizontalScrollView mViewBottomBar;
 
+    /** Speed and flow can be changed for each nozzle. */
+    private boolean mHasToolValues;
+    private boolean mHasSecondHead;
     private boolean mIsEnclosurePlugged;
     private boolean mIsAirPurifierPlugged;
 
@@ -79,6 +91,8 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        mHasToolValues = SecondHead.getInstance().getState().isSupported;
+        mHasSecondHead = SecondHead.getInstance().isVisible(getModel());
         mIsEnclosurePlugged = getModel().getMachineController().isEnclosureReady();
         mIsAirPurifierPlugged = getModel().getMachineController().isAirPurifierPlugged();
     }
@@ -104,11 +118,19 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
         initBottomBar();
         initViewPager();
         initNozzlePage();
+        if (mHasSecondHead) {
+            new SecondHeadWidgetPresenter(getContext(), getModel(), disposables).bind(mViewPageSecondHead);
+        }
         initHeatedBedPage();
         initLeftZOffsetPage();
         initRightZOffsetPage();
-        initFeedRatePage();
-        initDualExtruderFlowRatePage();
+        if (mHasToolValues) {
+            new ToolPercentWidgetPresenter(getContext(), getModel(), disposables, true).bind(mViewPageToolSpeed);
+            new ToolPercentWidgetPresenter(getContext(), getModel(), disposables, false).bind(mViewPageToolFlow);
+        } else {
+            initFeedRatePage();
+            initDualExtruderFlowRatePage();
+        }
         initPartFanPage();
 
         if (mIsEnclosurePlugged) {
@@ -126,6 +148,9 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
 
     private void initBottomBar() {
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.control_nozzle, R.drawable.btn_all_nozzle_normal_64x64));
+        if (mHasSecondHead) {
+            mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.second_head_tab, R.drawable.btn_all_nozzle_normal_64x64));
+        }
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.print_heated_bed, R.drawable.btn_all_heated_bed_normal_64x64));
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.print_left_z_offset_with_crlf, R.drawable.btn_all_z_offset_normal_64x64));
         mBbBottomBar.addItem(ViewUtils.createBottomBarItem(R.string.print_right_z_offset_with_crlf, R.drawable.btn_all_z_offset_normal_64x64));
@@ -153,11 +178,14 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
         ArrayList<View> views = new ArrayList<>();
 
         views.add(mViewPageDualExtruder);
+        if (mHasSecondHead) {
+            views.add(mViewPageSecondHead);
+        }
         views.add(mViewPageHeatedBed);
         views.add(mViewPageLeftZOffset);
         views.add(mViewPageRightZOffset);
-        views.add(mViewPageFeedRate);
-        views.add(mViewPageFlowRate);
+        views.add(mHasToolValues ? mViewPageToolSpeed : mViewPageFeedRate);
+        views.add(mHasToolValues ? mViewPageToolFlow : mViewPageFlowRate);
         views.add(mViewPagePartFan);
 
         if (mIsEnclosurePlugged) {
@@ -193,6 +221,10 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
     private void initLeftZOffsetPage() {
         mDualExtruderLeftZOffsetWidgetPresenter = new DualExtruderZOffsetWidgetPresenter(getContext(), getModel(), disposables);
         mDualExtruderLeftZOffsetWidgetPresenter.bind(0, mViewPageLeftZOffset);
+        if (SecondHead.getInstance().isOnline()) {
+            mDualExtruderLeftZOffsetWidgetPresenter.connectSecondHead();
+            return;
+        }
         // Get live ZOffset for each print, modification persists when machine restarts.
         getModel().getSlaveComputer()
                 .getLiveZOffset(0)
@@ -207,6 +239,10 @@ public class PrintDrawer3DPDualExtruderFragment extends BaseFragment implements 
     private void initRightZOffsetPage() {
         mDualExtruderRightZOffsetWidgetPresenter = new DualExtruderZOffsetWidgetPresenter(getContext(), getModel(), disposables);
         mDualExtruderRightZOffsetWidgetPresenter.bind(1, mViewPageRightZOffset);
+        if (SecondHead.getInstance().isOnline()) {
+            mDualExtruderRightZOffsetWidgetPresenter.connectSecondHead();
+            return;
+        }
         // Get live ZOffset for each print, modification persists when machine restarts.
         getModel().getSlaveComputer()
                 .getLiveZOffset(1)

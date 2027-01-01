@@ -30,6 +30,7 @@ public class EntryData {
         CALIBRATION_Z_HEIGHT,
         CALIBRATION_XY_OFFSET,
         CALIBRATION_SENSOR,
-        CALIBRATION_CHECK
+        CALIBRATION_CHECK,
+        CALIBRATION_VIBRATION
     }
 }

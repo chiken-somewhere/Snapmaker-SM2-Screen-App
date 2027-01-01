@@ -1,5 +1,6 @@
 package com.snapmaker.fabscreen.modules.common;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -520,8 +521,10 @@ public class DualExtruderNozzleWidgetPresenter extends BasePresenter {
     public void updateActiveExtruder() {
         Disposable sub = getModel().getSlaveComputer().getActivatedExtruder()
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(which -> {
-                    mActiveExtruderSubject.onNext(which);
+                .subscribe(side -> {
+                    // The controller only reports the side, left or right.
+                    final SecondHead.State second = SecondHead.getInstance().getState();
+                    mActiveExtruderSubject.onNext(second.isSelected() ? second.tool : side);
                 }, LogHelper::log);
         addDisposable(sub);
     }
@@ -536,6 +539,13 @@ public class DualExtruderNozzleWidgetPresenter extends BasePresenter {
     }
 
     private Observable<Boolean> switchExtruder(int which) {
+        if (SecondHead.getInstance().getState().isSelected()) {
+            // Back from T2/T3, the request of the screen does not know them.
+            return getModel().getSlaveComputer().sendGcode("T" + which)
+                    .take(1)
+                    .map(response -> true)
+                    .doOnNext(result -> mActiveExtruderSubject.onNext(which));
+        }
         return getModel().getSlaveComputer().switchToExtruder(which).doOnNext(result -> updateActiveExtruder());
     }
 

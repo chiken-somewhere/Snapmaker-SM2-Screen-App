@@ -81,6 +81,9 @@ public class CalibrationDispatcherFragment extends BaseFragment implements Entri
             case CALIBRATION_CHECK:
                 Router.getInstance().routeToDualExtruderPrintCheck().start(requireContext());
                 break;
+            case CALIBRATION_VIBRATION:
+                Router.getInstance().routeToVibrationCalibration().start(requireContext());
+                break;
             default:
                 break;
         }

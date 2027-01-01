@@ -1,5 +1,6 @@
 package com.snapmaker.fabscreen.router;
 
+import com.snapmaker.fabscreen.modules.vibration.VibrationCalibrationActivity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -314,6 +315,11 @@ public class Router {
 
     public Router routeToExtendKitSetUpPage() {
         mClass = SettingsExtendKitActivity.class;
+        return this;
+    }
+
+    public Router routeToVibrationCalibration() {
+        mClass = VibrationCalibrationActivity.class;
         return this;
     }
 

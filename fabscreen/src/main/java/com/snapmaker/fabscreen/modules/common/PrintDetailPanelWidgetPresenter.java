@@ -1,6 +1,7 @@
 package com.snapmaker.fabscreen.modules.common;
 
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
 import android.view.View;
 import android.widget.TextView;
 
@@ -34,6 +35,10 @@ public class PrintDetailPanelWidgetPresenter {
     @BindView(R.id.tv_widget_left_nozzle_temp_value)
     TextView mTv3DPDualExtruderLeftNozzleTemp;
     @Nullable
+    @Nullable
+    @BindView(R.id.tv_widget_other_head_temp_value)
+    TextView mTvOtherHeadTemp;
+
     @BindView(R.id.tv_widget_right_nozzle_temp_value)
     TextView mTv3DPDualExtruderRightNozzleTemp;
 
@@ -141,6 +146,21 @@ public class PrintDetailPanelWidgetPresenter {
 
     public void setNozzleTemp(double current, double target) {
         mTvNozzleTemp.setText(String.format(Locale.getDefault(), "%.0f/%.0f°C", current, target));
+    }
+
+    /** With T2/T3: the selected head in full, the other one below. */
+    public void setSecondHeadTemps(SecondHead.State state) {
+        final int first = state.isSelected() ? SecondHead.FIRST_TOOL : 0;
+        final int other = state.isSelected() ? 0 : SecondHead.FIRST_TOOL;
+        mTv3DPDualExtruderLeftNozzleTemp.setText(formatTool(state, first));
+        mTv3DPDualExtruderRightNozzleTemp.setText(formatTool(state, first + 1));
+        mTvOtherHeadTemp.setVisibility(View.VISIBLE);
+        mTvOtherHeadTemp.setText(String.format(Locale.US, "T%d: %d°C  T%d: %d°C",
+                other, state.temperatures[other], other + 1, state.temperatures[other + 1]));
+    }
+
+    private static String formatTool(SecondHead.State state, int tool) {
+        return String.format(Locale.US, "T%d: %d/%d°C", tool, state.temperatures[tool], state.targets[tool]);
     }
 
     public void setLeftNozzleTemp(double current, double target) {

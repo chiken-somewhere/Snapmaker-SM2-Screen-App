@@ -1,5 +1,7 @@
 package com.snapmaker.fabscreen;
 
+import com.snapmaker.fabscreen.modules.common.MachineRecorder;
+import com.snapmaker.fabscreen.modules.vibration.VibrationCalibration;
 import com.snapmaker.fabscreen.modules.common.GuideSkipButton;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -65,6 +67,8 @@ public class FabScreenApplication extends BaseApplication {
 //        mFactory = new ViewModelProviderFactory(getModel());
 
         startServices();
+        new MachineRecorder(getBaseContext(), getModel()).start();
+        new VibrationCalibration(this, getModel()).observePrint();
 
         startDiscoverServer();
 

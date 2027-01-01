@@ -22,6 +22,16 @@
 
         <include layout="@layout/widget_dual_extruder_load_filament" />
 
+        <include layout="@layout/widget_second_head" />
+
+        <include
+            android:id="@+id/widget_tool_speed"
+            layout="@layout/widget_tool_percent" />
+
+        <include
+            android:id="@+id/widget_tool_flow"
+            layout="@layout/widget_tool_percent" />
+
         <include layout="@layout/fragment_print_drawer_3dp_page_heated_bed" />
 
         <include layout="@layout/fragment_print_settings_3dp_dual_extruder_page_left_z_offset" />

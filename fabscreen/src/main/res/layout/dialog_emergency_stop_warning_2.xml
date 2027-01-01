@@ -32,6 +32,7 @@
             android:textSize="@dimen/font_size_h4" />
 
         <TextView
+            android:id="@+id/tv_dialog_emergency_stop_desc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/tv_dialog_emergency_stop_title"
@@ -39,11 +40,22 @@
             android:layout_marginStart="@dimen/margin_layout_20"
             android:layout_marginTop="@dimen/margin_layout_10"
             android:layout_marginEnd="@dimen/margin_layout_20"
-            android:layout_marginBottom="@dimen/margin_layout_40"
+            android:layout_marginBottom="@dimen/margin_layout_20"
             android:text="@string/emergency_stop_warning_desc2"
             android:textAlignment="center"
             android:textColor="@color/custom_grey_500"
             android:textSize="@dimen/font_size_h4" />
+
+        <Button
+            android:id="@+id/btn_dialog_emergency_stop_restart"
+            style="@style/AppTheme.Button.BlueButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_below="@id/tv_dialog_emergency_stop_desc"
+            android:layout_marginStart="@dimen/margin_layout_20"
+            android:layout_marginEnd="@dimen/margin_layout_20"
+            android:layout_marginBottom="@dimen/margin_layout_20"
+            android:text="@string/home_restart_confirm" />
 
     </RelativeLayout>
 

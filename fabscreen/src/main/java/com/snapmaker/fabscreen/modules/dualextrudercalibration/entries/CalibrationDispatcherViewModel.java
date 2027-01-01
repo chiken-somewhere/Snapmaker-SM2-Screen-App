@@ -22,6 +22,7 @@ public class CalibrationDispatcherViewModel extends BaseViewModel {
         mEntries.add(new EntryData(R.drawable.ic_calibration_xy, R.string.calibration_xy_offset, EntryData.Entry.CALIBRATION_XY_OFFSET, mShowCaliXYBadge));
         mEntries.add(new EntryData(R.drawable.ic_calibration_check, R.string.calibration_model_check, EntryData.Entry.CALIBRATION_CHECK));
         mEntries.add(new EntryData(R.drawable.ic_calibration_sensor, R.string.calibration_sensor, EntryData.Entry.CALIBRATION_SENSOR));
+        mEntries.add(new EntryData(R.drawable.ic_calibration_vibration, R.string.vibration_title, EntryData.Entry.CALIBRATION_VIBRATION));
         return mEntries;
     }
 

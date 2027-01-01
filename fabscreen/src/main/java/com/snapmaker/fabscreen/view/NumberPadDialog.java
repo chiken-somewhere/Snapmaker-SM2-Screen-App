@@ -19,7 +19,8 @@ import fabscreen.libraries.legacy.lib.DimensUtils;
  * Number input without the Android keyboard, which stays hidden while a USB keyboard is connected.
  */
 public class NumberPadDialog extends Dialog {
-    private static final int MAX_LENGTH = 6;
+    private static final int MAX_LENGTH = 9;
+    private static final String MINUS = "-";
     private static final String KEY_CLEAR = "C";
     private static final String KEY_POINT = ".";
 
@@ -31,12 +32,18 @@ public class NumberPadDialog extends Dialog {
     private final OnConfirmListener mListener;
     private String mValue;
     private boolean mIsUntouched = true;
+    private boolean mIsNegativeAllowed = false;
 
     public NumberPadDialog(@NonNull Context context, String title, String value, OnConfirmListener listener) {
         super(context);
         mTitle = title;
         mValue = value;
         mListener = listener;
+    }
+
+    public NumberPadDialog allowNegative() {
+        mIsNegativeAllowed = true;
+        return this;
     }
 
     @Override
@@ -53,6 +60,14 @@ public class NumberPadDialog extends Dialog {
         TextView title = findViewById(R.id.tv_number_pad_title);
         title.setText(mTitle);
         bindKeys(findViewById(R.id.view_number_pad_keys));
+        final View sign = findViewById(R.id.btn_number_pad_sign);
+        sign.setVisibility(mIsNegativeAllowed ? View.VISIBLE : View.GONE);
+        sign.setOnClickListener(v -> {
+            if (!mValue.isEmpty()) {
+                mValue = mValue.startsWith(MINUS) ? mValue.substring(1) : MINUS + mValue;
+            }
+            showValue();
+        });
         findViewById(R.id.btn_number_pad_cancel).setOnClickListener(v -> dismiss());
         findViewById(R.id.btn_number_pad_ok).setOnClickListener(v -> {
             dismiss();

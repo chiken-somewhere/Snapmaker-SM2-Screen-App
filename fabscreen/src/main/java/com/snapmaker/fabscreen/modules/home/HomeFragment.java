@@ -1,5 +1,6 @@
 package com.snapmaker.fabscreen.modules.home;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -680,6 +681,13 @@ public class HomeFragment extends BaseFragment {
                     mTvDualExtruderTempL.setText(String.format(Locale.getDefault(), "L: %.0f °C", nozzleTempL));
                     mTvDualExtruderTempR.setText(String.format(Locale.getDefault(), "R: %.0f °C", nozzleTempR));
 
+                    final TextView secondHead = getView() == null ? null : getView().findViewById(R.id.tv_second_head_temps);
+                    if (secondHead != null) {
+                        final SecondHead.State second = SecondHead.getInstance().getState();
+                        secondHead.setVisibility(SecondHead.getInstance().isVisible(getModel()) ? View.VISIBLE : View.GONE);
+                        secondHead.setText(String.format(Locale.US, "T2: %d °C\nT3: %d °C", second.temperatures[2], second.temperatures[3]));
+                    }
+
                     double heatedBedTemp = machineStatus.bedTemperature;
                     mTvDualExtruderTempHeatedBed.setText(String.format(Locale.getDefault(), "%.0f °C", heatedBedTemp));
                     mIvDualExtruderHeatedBedStatus.setImageResource(heatedBedTemp > 0 ? R.drawable.ic_home_status_normal_10x10 : R.drawable.ic_home_status_abnormal_10x10);
@@ -863,8 +871,11 @@ public class HomeFragment extends BaseFragment {
         }
 
         final boolean isFDM = getModel().getMachineController().getWorkType() == MachineController.WorkType.FDM;
+        final SecondHead.State second = SecondHead.getInstance().getState();
         final boolean isHot = isFDM && (status.headTemperature > RESTART_HOT_TEMPERATURE
-                || status.extruder1Temperature > RESTART_HOT_TEMPERATURE);
+                || status.extruder1Temperature > RESTART_HOT_TEMPERATURE
+                || second.temperatures[2] > RESTART_HOT_TEMPERATURE
+                || second.temperatures[3] > RESTART_HOT_TEMPERATURE);
         String message = getString(R.string.home_restart_desc);
         if (isHot) {
             message += "\n\n" + getString(R.string.home_restart_hot);

@@ -296,6 +296,15 @@
                 android:layout_marginTop="3dp"
                 android:textColor="@color/default_theme_title"
                 tools:text="R: 30℃" />
+
+            <TextView
+                android:id="@+id/tv_second_head_temps"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textColor="@color/default_theme_title"
+                android:visibility="gone"
+                tools:text="T2: 30℃" />
         </LinearLayout>
 
         <View

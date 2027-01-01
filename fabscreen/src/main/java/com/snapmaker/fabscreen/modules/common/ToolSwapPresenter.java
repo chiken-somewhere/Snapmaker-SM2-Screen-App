@@ -1,5 +1,6 @@
 package com.snapmaker.fabscreen.modules.common;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
 import android.content.Context;
 import android.view.View;
 
@@ -134,6 +135,10 @@ public class ToolSwapPresenter extends BasePresenter {
         if (isDual()) {
             message += String.format(Locale.US, "\nT1: %d °C", (int) status.extruder1Temperature);
         }
+        final SecondHead.State second = SecondHead.getInstance().getState();
+        if (second.isOnline) {
+            message += String.format(Locale.US, "\nT2: %d °C\nT3: %d °C", second.temperatures[2], second.temperatures[3]);
+        }
         mDialog.setMessage(message);
     }
 
@@ -144,22 +149,44 @@ public class ToolSwapPresenter extends BasePresenter {
                     .flatMap(r -> mPosition.send("M104 T0 S0"))
                     .flatMap(r -> mPosition.send("M104 T1 S0"));
         }
+        if (SecondHead.getInstance().isOnline()) {
+            commands = commands
+                    .flatMap(r -> mPosition.send("M104 T2 S0"))
+                    .flatMap(r -> mPosition.send("M104 T3 S0"));
+        }
         return commands.flatMap(r -> mPosition.send("M140 S0"));
     }
 
     private Observable<Boolean> setFans(int speed) {
         Observable<Boolean> commands = mPosition.send("M106 P0 S" + speed);
-        return isDual() ? commands.flatMap(r -> mPosition.send("M106 P1 S" + speed)) : commands;
+        if (isDual()) commands = commands.flatMap(r -> mPosition.send("M106 P1 S" + speed));
+        if (SecondHead.getInstance().isOnline()) {
+            commands = commands
+                    .flatMap(r -> mPosition.send("M106 P2 S" + speed))
+                    .flatMap(r -> mPosition.send("M106 P3 S" + speed));
+        }
+        return commands;
     }
 
     private boolean areHeatersOff(FabPacketContent.MachineStatus status) {
         return status.headTargetTemperature <= 0
                 && status.bedTargetTemperature <= 0
-                && (!isDual() || status.extruder1TargetTemperature <= 0);
+                && (!isDual() || status.extruder1TargetTemperature <= 0)
+                && isSecondHeadOff();
     }
 
     private boolean isBelowSafeTemperature(FabPacketContent.MachineStatus status) {
-        return isSafe(status.headTemperature) && (!isDual() || isSafe(status.extruder1Temperature));
+        return isSafe(status.headTemperature) && (!isDual() || isSafe(status.extruder1Temperature)) && isSecondHeadSafe();
+    }
+
+    private static boolean isSecondHeadOff() {
+        final SecondHead.State second = SecondHead.getInstance().getState();
+        return !second.isOnline || (second.isUpToDate() && second.targets[2] <= 0 && second.targets[3] <= 0);
+    }
+
+    private static boolean isSecondHeadSafe() {
+        final SecondHead.State second = SecondHead.getInstance().getState();
+        return !second.isOnline || (second.isUpToDate() && isSafe(second.temperatures[2]) && isSafe(second.temperatures[3]));
     }
 
     /** 0 is no measurement. */

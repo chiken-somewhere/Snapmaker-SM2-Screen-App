@@ -207,6 +207,18 @@
             android:text="@string/all_cancel" />
 
         <Button
+            android:id="@+id/btn_number_pad_sign"
+            style="@style/AppTheme.Button.DefaultButton"
+            android:layout_width="45dp"
+            android:layout_height="@dimen/height_button_45"
+            android:layout_margin="@dimen/margin_layout_5"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="±"
+            android:textSize="@dimen/font_size_h4"
+            tools:ignore="HardcodedText" />
+
+        <Button
             android:id="@+id/btn_number_pad_ok"
             style="@style/AppTheme.Button.BlueButton"
             android:layout_width="0dp"

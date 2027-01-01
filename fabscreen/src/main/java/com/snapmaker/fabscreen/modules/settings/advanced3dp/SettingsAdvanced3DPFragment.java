@@ -1,5 +1,6 @@
 package com.snapmaker.fabscreen.modules.settings.advanced3dp;
 
+import com.snapmaker.fabscreen.router.Router;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -35,6 +36,7 @@ public class SettingsAdvanced3DPFragment extends BaseFragment {
     }
 
     private static final int ITEM_CALIBRATION_GRID = 1;
+    private static final int ITEM_VIBRATION = 2;
 
     private BehaviorSubject<Integer> mCalibrationModeSubject = BehaviorSubject.createDefault(0);
 
@@ -98,6 +100,7 @@ public class SettingsAdvanced3DPFragment extends BaseFragment {
             if (getModel().getMachineController().getMachineModel() != Constants.MACHINE_MODEL_SNAPMAKER_A150) {
                 add(ITEM_CALIBRATION_GRID);
             }
+            add(ITEM_VIBRATION);
         }};
 
         ItemAdapter itemAdapter = new ItemAdapter(getContext());
@@ -179,6 +182,11 @@ public class SettingsAdvanced3DPFragment extends BaseFragment {
             tvDesc.setText(null);
 
             switch (item) {
+                case ITEM_VIBRATION: {
+                    button.setText(R.string.vibration_title);
+                    button.setOnClickListener(v -> Router.getInstance().routeToVibrationCalibration().start(getContext()));
+                    break;
+                }
                 case ITEM_CALIBRATION_GRID: {
                     button.setText(R.string.settings_3dp_calibration_grid);
                     button.setOnClickListener(v -> {

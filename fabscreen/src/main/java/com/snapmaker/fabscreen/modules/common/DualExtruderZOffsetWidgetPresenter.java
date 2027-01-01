@@ -1,5 +1,7 @@
 package com.snapmaker.fabscreen.modules.common;
 
+import fabscreen.libraries.legacy.data.machine.SecondHead;
+import fabscreen.libraries.legacy.lib.LogHelper;
 import android.content.Context;
 import android.view.View;
 import android.widget.TextView;
@@ -22,6 +24,9 @@ import io.reactivex.disposables.Disposable;
 import io.reactivex.subjects.BehaviorSubject;
 
 public class DualExtruderZOffsetWidgetPresenter extends BasePresenter {
+    /** So long the own value is shown, then the one of the controller. */
+    private static final long CONFIRM_MS = 6000;
+
     @BindView(R.id.tv_widget_z_offset_title)
     TextView mTvTitle;
 
@@ -43,6 +48,7 @@ public class DualExtruderZOffsetWidgetPresenter extends BasePresenter {
     private int mExtruder = 0;
     private BehaviorSubject<Float> mZOffsetSubject = BehaviorSubject.createDefault(0f);
     private float mMoveStep = 0.1f;
+    private long mLastClick = 0;
 
     public DualExtruderZOffsetWidgetPresenter(Context context, Model model, CompositeDisposable compositeDisposable) {
         super(context, model, compositeDisposable);
@@ -87,6 +93,29 @@ public class DualExtruderZOffsetWidgetPresenter extends BasePresenter {
         addDisposable(sub);
     }
 
+    /** With T2/T3: the live Z request only knows the selected head, so the values of each tool come from here. */
+    public void connectSecondHead() {
+        mTvTitle.setText(mTvTitle.getText() + " (T" + mExtruder + ")");
+        addDisposable(SecondHead.getInstance().getStateObservable()
+                .filter(state -> state.isOnline && System.currentTimeMillis() - mLastClick > CONFIRM_MS)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(state -> {
+                    if (mZOffsetSubject.getValue() != state.liveZ[mExtruder]) setZOffset(state.liveZ[mExtruder]);
+                }, LogHelper::log));
+    }
+
+    private void applyZOffset(float value) {
+        mZOffsetSubject.onNext(value);
+        if (SecondHead.getInstance().isOnline()) {
+            mLastClick = System.currentTimeMillis();
+            addDisposable(getModel().getSlaveComputer().sendGcode(SecondHead.getLiveZCommand(mExtruder, value))
+                    .take(1)
+                    .subscribe(response -> { /**/ }, LogHelper::log));
+        } else {
+            getModel().getPrintController().setOverrideZOffset(mExtruder, value);
+        }
+    }
+
     public void connectPrintSettings() {
         float initialValue = getModel().getPrintController().getOverrideZOffset(mExtruder);
         setZOffset(initialValue);
@@ -122,14 +151,12 @@ public class DualExtruderZOffsetWidgetPresenter extends BasePresenter {
     @OnClick(R.id.btn_widget_z_offset_up)
     void onClickUp() {
         float targetValue = Math.min((mZOffsetSubject.getValue() + mMoveStep), Constants.MAX_LIVE_Z_OFFSET);
-        mZOffsetSubject.onNext(targetValue);
-        getModel().getPrintController().setOverrideZOffset(mExtruder, targetValue);
+        applyZOffset(targetValue);
     }
 
     @OnClick(R.id.btn_widget_z_offset_down)
     void onClickDown() {
-        float targetValue = Math.max((mZOffsetSubject.getValue() - mMoveStep), Constants.MIN_LIVE_Z_OFFSET);
-        mZOffsetSubject.onNext(targetValue);
-        getModel().getPrintController().setOverrideZOffset(mExtruder, targetValue);
+        float targetValue = Math.max((mZOffsetSubject.getValue() - mMoveStep), SecondHead.getInstance().isOnline() ? SecondHead.MIN_LIVE_Z : Constants.MIN_LIVE_Z_OFFSET);
+        applyZOffset(targetValue);
     }
 }

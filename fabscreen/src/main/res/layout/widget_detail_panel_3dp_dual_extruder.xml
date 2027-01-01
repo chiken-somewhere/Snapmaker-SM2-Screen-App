@@ -42,10 +42,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@id/tv_widget_left_nozzle_temp_value"
-            android:layout_marginTop="@dimen/margin_layout_5"
             android:textAlignment="textStart"
             android:textColor="@color/default_theme_title"
             android:textSize="@dimen/font_size_h5" />
+
+        <TextView
+            android:id="@+id/tv_widget_other_head_temp_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/tv_widget_right_nozzle_temp_value"
+            android:maxLines="1"
+            android:textAlignment="textStart"
+            android:textColor="@color/custom_grey_300"
+            android:textSize="10sp"
+            android:visibility="gone" />
 
     </RelativeLayout>
 

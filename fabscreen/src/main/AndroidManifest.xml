@@ -285,6 +285,11 @@
             android:theme="@style/AppTheme.Activity" />
 
         <activity
+            android:name=".modules.vibration.VibrationCalibrationActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:theme="@style/AppTheme.Activity" />
+
+        <activity
             android:name=".modules.settings.extendkit.SettingsQuickSwapParkingPositionActivity"
             android:configChanges="keyboard|keyboardHidden|navigation"
             android:theme="@style/AppTheme.Activity" />

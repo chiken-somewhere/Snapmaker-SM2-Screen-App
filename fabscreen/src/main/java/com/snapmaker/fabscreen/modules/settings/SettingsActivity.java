@@ -1,5 +1,7 @@
 package com.snapmaker.fabscreen.modules.settings;
 
+import com.snapmaker.fabscreen.modules.settings.machine.MachineParametersFragment;
+import com.snapmaker.fabscreen.modules.settings.machine.TerminalFragment;
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;
@@ -64,6 +66,14 @@ public class SettingsActivity extends BaseActivity {
 
     public void gotoSettingsLanguage() {
         addFragment(R.id.fragment_container, SettingsLanguageFragment.getInstance());
+    }
+
+    public void gotoMachineParameters() {
+        addFragment(R.id.fragment_container, new MachineParametersFragment());
+    }
+
+    public void gotoTerminal() {
+        addFragment(R.id.fragment_container, new TerminalFragment());
     }
 
     public void gotoAdvanced3DP() {
